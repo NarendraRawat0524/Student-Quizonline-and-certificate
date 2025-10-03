@@ -89,7 +89,7 @@ socket.on('quiz-finished', (data) => {
       <td>${index + 1}</td>
       <td>${player.name}</td>
       <td><strong>${player.score}</strong></td>
-      <td class="streak-cell">🔥 ${player.streak}</td>
+      <td class="streak-cell">🔥 ${player.maxStreak || 0}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -97,6 +97,11 @@ socket.on('quiz-finished', (data) => {
   // Display statistics
   if (data.questionStats && data.quiz) {
     displayStatistics(data.players, data.questionStats, data.quiz, data.totalPlayersJoined);
+  }
+  
+  // Display badges
+  if (data.quiz) {
+    displayBadges(data.players, data.quiz);
   }
   
   showFinishScreen();
@@ -363,6 +368,87 @@ function displayStatistics(players, questionStats, quiz, totalPlayersJoined) {
     document.getElementById('stat-hardest').textContent = `#${hardestQuestion}`;
   } else {
     document.getElementById('stat-hardest').textContent = '-';
+  }
+}
+
+function displayBadges(players, quiz) {
+  const playerArray = Object.values(players);
+  
+  // Skip if no players
+  if (playerArray.length === 0) {
+    return;
+  }
+  
+  const badges = [];
+  
+  // Badge 1: Perfect Score (all questions correct)
+  const totalQuestions = quiz.questions.length;
+  const perfectPlayers = playerArray.filter(p => p.correctAnswers === totalQuestions);
+  if (perfectPlayers.length > 0) {
+    badges.push({
+      icon: '💯',
+      title: 'Perfect Score',
+      description: 'Got all questions correct!',
+      winners: perfectPlayers.map(p => p.name),
+      color: 'linear-gradient(135deg, #FFD700, #FFA500)'
+    });
+  }
+  
+  // Badge 2: Streak Master (highest streak)
+  const maxStreakValue = Math.max(...playerArray.map(p => p.maxStreak || 0));
+  if (maxStreakValue > 0) {
+    const streakMasters = playerArray.filter(p => p.maxStreak === maxStreakValue);
+    badges.push({
+      icon: '🔥',
+      title: 'Streak Master',
+      description: `${maxStreakValue} question streak!`,
+      winners: streakMasters.map(p => p.name),
+      color: 'linear-gradient(135deg, #FF4500, #FF8C00)'
+    });
+  }
+  
+  // Badge 3: Top Scorer (highest score)
+  const maxScore = Math.max(...playerArray.map(p => p.score));
+  const topScorers = playerArray.filter(p => p.score === maxScore);
+  badges.push({
+    icon: '👑',
+    title: 'Top Scorer',
+    description: `${maxScore} points!`,
+    winners: topScorers.map(p => p.name),
+    color: 'linear-gradient(135deg, #9b59b6, #8e44ad)'
+  });
+  
+  // Display badges
+  if (badges.length > 0) {
+    const container = document.getElementById('badges-container');
+    container.innerHTML = '';
+    
+    badges.forEach(badge => {
+      const badgeCard = document.createElement('div');
+      badgeCard.style.cssText = `
+        padding: 1.25rem;
+        background: ${badge.color};
+        color: white;
+        border-radius: 12px;
+        text-align: center;
+      `;
+      badgeCard.setAttribute('data-testid', `badge-${badge.title.toLowerCase().replace(' ', '-')}`);
+      
+      const winnersText = badge.winners.length > 3 
+        ? badge.winners.slice(0, 3).join(', ') + ` +${badge.winners.length - 3} more`
+        : badge.winners.join(', ');
+      
+      badgeCard.innerHTML = `
+        <div style="font-size: 3rem; margin-bottom: 0.5rem;">${badge.icon}</div>
+        <div style="font-size: 1.25rem; font-weight: 900; margin-bottom: 0.25rem;">${badge.title}</div>
+        <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.75rem;">${badge.description}</div>
+        <div style="font-size: 0.85rem; font-weight: 600;">${winnersText}</div>
+      `;
+      
+      container.appendChild(badgeCard);
+    });
+    
+    document.getElementById('badges-section').style.display = 'block';
   }
 }
 
