@@ -99,6 +99,7 @@ function showWaitingScreen() {
   hideAllScreens();
   document.getElementById('waiting-screen').classList.remove('hidden');
   document.getElementById('player-name-display').textContent = playerName;
+  document.getElementById('player-correct-answer').classList.add('hidden');
 }
 
 function showQuestionScreen(data) {
@@ -124,6 +125,7 @@ function showQuestionScreen(data) {
   
   document.getElementById('time-up-notice').classList.add('hidden');
   document.getElementById('streak-notice').classList.add('hidden');
+  document.getElementById('player-correct-answer').classList.add('hidden');
 }
 
 function selectAnswer(index, button) {
@@ -208,6 +210,7 @@ function showResultScreen(data) {
   const myAnswer = data.answers[playerId];
   const resultTitle = document.getElementById('result-title');
   const resultMessage = document.getElementById('result-message');
+  const correctAnswerDiv = document.getElementById('player-correct-answer');
   
   if (myAnswer && myAnswer.isCorrect) {
     resultTitle.textContent = '✅ Correct!';
@@ -217,6 +220,12 @@ function showResultScreen(data) {
     resultTitle.textContent = '❌ Incorrect';
     resultMessage.textContent = 'Better luck next time!';
     resultMessage.className = 'result-message incorrect';
+  }
+  
+  if (data.question && data.correctAnswer !== undefined) {
+    const correctAnswerText = data.question.answers[data.correctAnswer];
+    correctAnswerDiv.innerHTML = `<strong>Correct Answer:</strong> ${correctAnswerText}`;
+    correctAnswerDiv.classList.remove('hidden');
   }
 }
 
