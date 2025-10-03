@@ -319,3 +319,26 @@ function updateLeaderboard(players) {
     tbody.appendChild(tr);
   });
 }
+
+// ============ INITIALIZATION ============
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Check for pending quiz from creator
+  const pendingQuiz = localStorage.getItem('pendingQuiz');
+  if (pendingQuiz) {
+    document.getElementById('quiz-json').value = pendingQuiz;
+    localStorage.removeItem('pendingQuiz');
+    
+    // Show a notification
+    setTimeout(() => {
+      const notification = document.createElement('div');
+      notification.textContent = '✅ Quiz loaded from creator! Click "Load Quiz" to start.';
+      notification.style.cssText = 'position: fixed; top: 20px; right: 20px; background: var(--success-green); color: white; padding: 1rem 2rem; border-radius: 12px; font-weight: 700; z-index: 9999; box-shadow: 0 4px 12px rgba(0,0,0,0.2);';
+      document.body.appendChild(notification);
+      
+      setTimeout(() => {
+        notification.remove();
+      }, 4000);
+    }, 500);
+  }
+});

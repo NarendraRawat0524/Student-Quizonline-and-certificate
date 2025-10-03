@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Creator</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    .creator-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    .quiz-title-input {
+      width: 100%;
+      padding: 1rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      border: 2px solid var(--action-blue);
+      border-radius: 12px;
+      margin-bottom: 2rem;
+      font-family: 'Nunito', sans-serif;
+    }
+    
+    .question-card {
+      background: white;
+      border: 3px solid var(--action-blue);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+    
+    .question-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    
+    .question-number {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--action-blue);
+    }
+    
+    .remove-question-btn {
+      background: var(--alert-red);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .remove-question-btn:hover {
+      transform: scale(1.05);
+    }
+    
+    .question-input {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1.1rem;
+      border: 2px solid hsl(210, 20%, 85%);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-family: 'Nunito', sans-serif;
+    }
+    
+    .answers-container {
+      display: grid;
+      gap: 0.75rem;
+    }
+    
+    .answer-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    
+    .answer-input {
+      flex: 1;
+      padding: 0.75rem;
+      font-size: 1rem;
+      border: 2px solid hsl(210, 20%, 85%);
+      border-radius: 8px;
+      font-family: 'Nunito', sans-serif;
+    }
+    
+    .correct-radio {
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+    }
+    
+    .correct-label {
+      font-weight: 700;
+      color: var(--success-green);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 120px;
+    }
+    
+    .creator-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+    
+    .json-output {
+      width: 100%;
+      min-height: 200px;
+      padding: 1rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      border: 2px solid var(--action-blue);
+      border-radius: 12px;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="creator-container">
+    <div style="text-align: center; margin-bottom: 2rem;">
+      <h1 class="title">🎨 Quiz Creator</h1>
+      <p style="color: var(--text-secondary);">Build your quiz without writing JSON!</p>
+    </div>
+    
+    <div class="card">
+      <input 
+        type="text" 
+        id="quiz-title" 
+        class="quiz-title-input" 
+        placeholder="Enter Quiz Title (e.g., Science Quiz)"
+        data-testid="input-quiz-title"
+      >
+      
+      <div id="questions-container"></div>
+      
+      <div class="creator-actions">
+        <button onclick="addQuestion()" class="btn btn-primary" data-testid="button-add-question">
+          ➕ Add Question
+        </button>
+        <button onclick="generateJSON()" class="btn btn-secondary" data-testid="button-generate-json">
+          📋 Generate JSON
+        </button>
+        <button onclick="copyToHost()" class="btn btn-success" data-testid="button-copy-host" style="background: var(--success-green);">
+          🚀 Copy & Go to Host
+        </button>
+      </div>
+      
+      <div id="json-container" class="hidden">
+        <h3 style="margin-top: 2rem; margin-bottom: 0.5rem;">Generated JSON:</h3>
+        <textarea id="json-output" class="json-output" readonly data-testid="text-json-output"></textarea>
+      </div>
+    </div>
+    
+    <div style="text-align: center; margin-top: 2rem;">
+      <a href="/host.html" style="color: var(--action-blue); font-weight: 700; text-decoration: none;" data-testid="link-back-host">
+        ← Back to Host Page
+      </a>
+    </div>
+  </div>
+
+  <script src="creator.js"></script>
+</body>
+</html>
