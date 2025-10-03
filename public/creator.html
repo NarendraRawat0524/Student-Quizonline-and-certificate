@@ -147,6 +147,28 @@
           <option value="">Select a topic...</option>
         </select>
       </div>
+
+      <div style="margin-bottom: 2rem; padding: 1rem; background: hsl(220, 85%, 95%); border-radius: 12px; border: 2px solid var(--action-blue);">
+        <h3 style="color: var(--action-blue); margin-bottom: 1rem;">📥 Import from JSON (Optional)</h3>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          Got JSON from Gemini or another source? Paste it here to auto-fill questions!
+        </p>
+        <textarea id="json-import" class="quiz-title-input" style="font-size: 0.9rem; font-family: 'Courier New', monospace; min-height: 120px;" placeholder='Paste your quiz JSON here... 
+Example:
+{
+  "title": "Math Quiz",
+  "questions": [
+    {
+      "question": "What is 2+2?",
+      "answers": ["3", "4", "5", "6"],
+      "correctAnswer": 1
+    }
+  ]
+}' data-testid="input-json-import"></textarea>
+        <button onclick="importFromJSON()" class="btn btn-secondary" style="margin-top: 0.5rem;" data-testid="button-import-json">
+          📥 Import Questions from JSON
+        </button>
+      </div>
       
       <div id="questions-container"></div>
       

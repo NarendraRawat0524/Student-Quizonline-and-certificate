@@ -323,3 +323,92 @@ async function saveToLibrary() {
     alert('Failed to save quiz');
   }
 }
+
+// ============ JSON IMPORT ============
+
+function importFromJSON() {
+  const jsonInput = document.getElementById('json-import').value.trim();
+  
+  if (!jsonInput) {
+    alert('Please paste JSON code first!');
+    return;
+  }
+  
+  try {
+    const quizData = JSON.parse(jsonInput);
+    
+    // Validate JSON structure
+    if (!quizData.title || !quizData.questions || !Array.isArray(quizData.questions)) {
+      alert('Invalid JSON format. Make sure it has "title" and "questions" array.');
+      return;
+    }
+    
+    // Set quiz title
+    document.getElementById('quiz-title').value = quizData.title;
+    
+    // Clear existing questions
+    document.getElementById('questions-container').innerHTML = '';
+    questionCount = 0;
+    
+    // Add each question from JSON with validation
+    let hasWarnings = false;
+    const warnings = [];
+    
+    quizData.questions.forEach((q, index) => {
+      // Validate question structure
+      if (!q.question || !q.answers || !Array.isArray(q.answers)) {
+        warnings.push(`Question ${index + 1}: Missing question text or answers`);
+        hasWarnings = true;
+        return;
+      }
+      
+      if (q.answers.length !== 4) {
+        warnings.push(`Question ${index + 1}: Must have exactly 4 answers (found ${q.answers.length})`);
+        hasWarnings = true;
+        return;
+      }
+      
+      if (q.correctAnswer < 0 || q.correctAnswer > 3) {
+        warnings.push(`Question ${index + 1}: correctAnswer must be 0-3 (found ${q.correctAnswer})`);
+        hasWarnings = true;
+        return;
+      }
+      
+      addQuestion();
+      
+      const questionCard = document.querySelector(`#question-${questionCount}`);
+      if (questionCard) {
+        // Set question text
+        questionCard.querySelector('.question-input').value = q.question;
+        
+        // Set answers
+        const answerInputs = questionCard.querySelectorAll('.answer-input');
+        q.answers.forEach((answer, i) => {
+          if (answerInputs[i]) {
+            answerInputs[i].value = answer;
+          }
+        });
+        
+        // Set correct answer
+        const correctRadio = questionCard.querySelector(`input[name="correct-${questionCount}"][value="${q.correctAnswer}"]`);
+        if (correctRadio) {
+          correctRadio.checked = true;
+        }
+      }
+    });
+    
+    // Clear the JSON input
+    document.getElementById('json-import').value = '';
+    
+    // Show result message
+    const importedCount = questionCount;
+    if (hasWarnings) {
+      alert(`⚠️ Import completed with warnings:\n\n${warnings.join('\n')}\n\nImported ${importedCount} valid questions. Please fix the issues or remove invalid questions before saving.`);
+    } else {
+      alert(`✅ Imported ${importedCount} questions! Now select a topic and save to library.`);
+    }
+  } catch (error) {
+    console.error('JSON parse error:', error);
+    alert('Invalid JSON format. Please check your JSON syntax and try again.');
+  }
+}
