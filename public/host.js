@@ -5,23 +5,25 @@ let currentQuestionIndex = 0;
 let timerInterval = null;
 let timeRemaining = 15;
 
-// Sound effects
-const beepSound = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuEzvHajT0JGGm98OScTQwOUKrm7rltHAUzkNn0y3krBSh+yO7bj0ELENHL4KplGgcyltvvvXIqBSiDze3cjT0KGWO66OuiUhYLSJvh7rZlHwU2ltPxzYAyDCF0yO7UgCkFJHfH8N2RQAoUXrTp66hUFApGnuDyvmwhBSuEzvHajjwJGWm98OScTgwOUKvm7rltHQU0kNn0y3krBSh+yO7bkEELENHL4KplGgcyltvvvXIqBSiDze3cjT0KGWO66OyiURYLSJvh7rZlHwU2ltPxzYAyDCF0yO7UgCkFJHfH8N2RQQoUXrTp66hUFApGnuDyv2wiBSuEzvHajjwJGWm98OScTgwOUKvm7rltHQU0kNn0y3krBSh+yO7bkEELENHL4KplGgcyltvvvXIqBSiDze3cjT0KGWO66OyiURYLSJvh7rZlHwU2ltPxzYAyDCF0yO7UgCkFJHfH8N2RQQoUXrTp66hUFApGnuDyvmwhBSuEzvHajT0KGWi98OScTgwOUKvm7rltHQU0kNn0zHkrBSh+yO7bkEELENHL4KplGgcyltvvvXIqBSiDze3cjj0KGWO66OyiURYLSJvh7rZlHwU2ltPxzYAyDCF0yO7UgCkFJHfH8N2RQAoUXrTp66hUFApGnuDyvmwhBSuEzvHajT0KGWi98OScTgwOUKvm7rltHQU0kNn0zHkrBSh+yO7bkEELENHL4KplGgcyltvvvXIqBSiDze3cjj0KGWO66OyiURYLSJvh7rZlHwU2ltPxzYAyDCF0yO7UgCkFJHfH8N2RQAoUXrTp66hUFApGnuDyvmwhBSuEzvHajT0KGWi98OScTgwOUKvm7rltHQU0kNn0zHkrBSh+yO7bkEELENHL4KplGgcyltvvvXIqBSiDze3cjj0KGWO66OyiURYLSJvh7rZlHwU2ltPxzYAyDCF0yO7UgCkFJHfI8N2RQAoUXrTp66hUFApGnuDyvmwhBSuEzvHajT0KGWi98OScTgwOUKvm7rltHQU0kNn0zHkrBSh+yO7bkEELENHL4KplGgcyltvvvXIqBSiDze3cjj0KGWO66OyiURYLSJvh7rZlHwU2ltPxzYAyDCF0yO7UgCkFJHfI8N2RQAoUXrTp66hUFApGnuDyvmwhBSuEzvHajT0KGWi98OScTgwOUKvm7rltHQU0kNn0zHkrBSh+yO7bkEELENHL4KplGgcyltvvvXIqBSiDze3cjj0KGWO66OyiURYL');
+// ============ SOCKET EVENT HANDLERS ============
 
 socket.on('connect', () => {
-  console.log('Connected to server');
+  console.log('Host connected to server');
   socket.emit('host-join');
 });
 
 socket.on('player-joined', (players) => {
   updatePlayersList(players);
+  updateLeaderboard(players);
 });
 
 socket.on('player-left', (players) => {
   updatePlayersList(players);
+  updateLeaderboard(players);
 });
 
 socket.on('player-answered', (data) => {
+  console.log('Player answered:', data);
   updateLeaderboard(data.players);
 });
 
@@ -43,6 +45,25 @@ socket.on('quiz-loaded', (data) => {
   displayQuestion(0);
   updateLeaderboard(data.players);
 });
+
+socket.on('quiz-finished', (players) => {
+  const sortedPlayers = Object.values(players).sort((a, b) => b.score - a.score);
+  const tbody = document.getElementById('final-scores');
+  tbody.innerHTML = '';
+  
+  sortedPlayers.forEach((player, index) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${index + 1}</td>
+      <td>${player.name}</td>
+      <td><strong>${player.score}</strong></td>
+      <td class="streak-cell">🔥 ${player.streak}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+});
+
+// ============ GAME FUNCTIONS ============
 
 function setTimer() {
   const duration = parseInt(document.getElementById('timer-duration').value);
@@ -120,19 +141,17 @@ function displayQuestion(index) {
     answersPreview.appendChild(div);
   });
   
-  // Reset buttons
   document.getElementById('start-btn').classList.remove('hidden');
   document.getElementById('results-btn').classList.add('hidden');
   document.getElementById('next-btn').classList.add('hidden');
   
-  // Reset timer display
   const timerDuration = parseInt(document.getElementById('timer-duration').value) || 15;
   timeRemaining = timerDuration;
   updateTimerDisplay();
 }
 
 function startQuestion() {
-  beepSound.play().catch(() => {}); // Play beep sound
+  playBeep();
   socket.emit('start-question');
   document.getElementById('start-btn').disabled = true;
 }
@@ -194,22 +213,7 @@ function showFinishScreen() {
   document.getElementById('finish-screen').classList.remove('hidden');
 }
 
-socket.on('quiz-finished', (players) => {
-  const sortedPlayers = Object.values(players).sort((a, b) => b.score - a.score);
-  const tbody = document.getElementById('final-scores');
-  tbody.innerHTML = '';
-  
-  sortedPlayers.forEach((player, index) => {
-    const tr = document.createElement('tr');
-    tr.innerHTML = `
-      <td>${index + 1}</td>
-      <td>${player.name}</td>
-      <td><strong>${player.score}</strong></td>
-      <td class="streak-cell">🔥 ${player.streak}</td>
-    `;
-    tbody.appendChild(tr);
-  });
-});
+// ============ UI UPDATE FUNCTIONS ============
 
 function updatePlayersList(players) {
   const count = Object.keys(players).length;
@@ -225,6 +229,7 @@ function updatePlayersList(players) {
 }
 
 function updateLeaderboard(players) {
+  console.log('Updating leaderboard with players:', players);
   const sortedPlayers = Object.values(players).sort((a, b) => b.score - a.score);
   const tbody = document.getElementById('leaderboard-body');
   tbody.innerHTML = '';

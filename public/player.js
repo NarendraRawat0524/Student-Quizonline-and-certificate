@@ -8,73 +8,7 @@ let selectedAnswer = null;
 let timerInterval = null;
 let timeRemaining = 15;
 
-// Sound effects using Web Audio API
-const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-
-function playBeep() {
-  const oscillator = audioContext.createOscillator();
-  const gainNode = audioContext.createGain();
-  
-  oscillator.connect(gainNode);
-  gainNode.connect(audioContext.destination);
-  
-  oscillator.frequency.value = 800;
-  oscillator.type = 'sine';
-  
-  gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-  gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
-  
-  oscillator.start(audioContext.currentTime);
-  oscillator.stop(audioContext.currentTime + 0.1);
-}
-
-function playSuccess() {
-  const oscillator = audioContext.createOscillator();
-  const gainNode = audioContext.createGain();
-  
-  oscillator.connect(gainNode);
-  gainNode.connect(audioContext.destination);
-  
-  oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
-  oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
-  oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
-  oscillator.type = 'sine';
-  
-  gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-  gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
-  
-  oscillator.start(audioContext.currentTime);
-  oscillator.stop(audioContext.currentTime + 0.4);
-}
-
-function launchConfetti() {
-  const duration = 3 * 1000;
-  const animationEnd = Date.now() + duration;
-  const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 };
-
-  function randomInRange(min, max) {
-    return Math.random() * (max - min) + min;
-  }
-
-  const interval = setInterval(function() {
-    const timeLeft = animationEnd - Date.now();
-
-    if (timeLeft <= 0) {
-      return clearInterval(interval);
-    }
-
-    const particleCount = 50 * (timeLeft / duration);
-    
-    confetti(Object.assign({}, defaults, {
-      particleCount,
-      origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 }
-    }));
-    confetti(Object.assign({}, defaults, {
-      particleCount,
-      origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 }
-    }));
-  }, 250);
-}
+// ============ SOCKET EVENT HANDLERS ============
 
 socket.on('connect', () => {
   console.log('Connected to server');
@@ -87,7 +21,7 @@ socket.on('join-success', (data) => {
 });
 
 socket.on('question-started', (data) => {
-  playBeep(); // Play beep when new question starts
+  playBeep();
   showQuestionScreen(data);
   selectedAnswer = null;
   timeRemaining = data.timerDuration;
@@ -107,16 +41,14 @@ socket.on('answer-result', (data) => {
   document.getElementById('player-score').textContent = currentScore;
   updateStreakBadge();
   
-  // Visual feedback on selected button
   const selectedButton = document.querySelector('.answer-btn.selected');
   if (selectedButton) {
     if (data.isCorrect) {
       selectedButton.classList.add('correct');
       selectedButton.classList.remove('selected');
-      playSuccess(); // Play success sound
-      launchConfetti(); // Launch confetti animation
+      playSuccess();
+      launchConfetti();
       
-      // Show streak bonus notice if applicable
       if (data.streak >= 2) {
         showStreakNotice();
       }
@@ -130,7 +62,6 @@ socket.on('answer-result', (data) => {
 socket.on('results', (data) => {
   stopTimer();
   
-  // Highlight correct answer
   const buttons = document.querySelectorAll('.answer-btn');
   buttons.forEach((btn, index) => {
     if (index === data.correctAnswer) {
@@ -138,7 +69,6 @@ socket.on('results', (data) => {
     }
   });
   
-  // Wait a moment to show the correct answer, then show results screen
   setTimeout(() => {
     showResultScreen(data);
   }, 2000);
@@ -153,6 +83,8 @@ socket.on('quiz-finished', (players) => {
   const player = players[playerId];
   showFinalScreen(player);
 });
+
+// ============ GAME FUNCTIONS ============
 
 function joinGame() {
   const name = document.getElementById('player-name').value.trim();
@@ -186,22 +118,20 @@ function showQuestionScreen(data) {
     button.textContent = answer;
     button.dataset.index = index;
     button.dataset.testid = `button-answer-${index}`;
-    button.onclick = () => selectAnswer(index, button);
+    button.addEventListener('click', () => selectAnswer(index, button));
     answersGrid.appendChild(button);
   });
   
-  // Hide notices
   document.getElementById('time-up-notice').classList.add('hidden');
   document.getElementById('streak-notice').classList.add('hidden');
 }
 
 function selectAnswer(index, button) {
-  if (selectedAnswer !== null) return; // Already answered
+  if (selectedAnswer !== null) return;
   
   selectedAnswer = index;
   button.classList.add('selected');
   
-  // Disable all answer buttons
   document.querySelectorAll('.answer-btn').forEach(btn => {
     btn.disabled = true;
   });
@@ -219,7 +149,6 @@ function showTimeUpNotice() {
   const notice = document.getElementById('time-up-notice');
   notice.classList.remove('hidden');
   
-  // Auto-hide after 3 seconds
   setTimeout(() => {
     notice.classList.add('hidden');
   }, 3000);
@@ -229,7 +158,6 @@ function showStreakNotice() {
   const notice = document.getElementById('streak-notice');
   notice.classList.remove('hidden');
   
-  // Auto-hide after 2 seconds
   setTimeout(() => {
     notice.classList.add('hidden');
   }, 2000);
@@ -300,13 +228,8 @@ function showFinalScreen(player) {
   document.getElementById('final-streak').textContent = player.streak;
 }
 
-function hideAllScreens() {
-  document.querySelectorAll('.screen').forEach(screen => {
-    screen.classList.add('hidden');
-  });
-}
+// ============ INITIALIZATION ============
 
-// Handle Enter key on join screen
 document.addEventListener('DOMContentLoaded', () => {
   const nameInput = document.getElementById('player-name');
   if (nameInput) {
