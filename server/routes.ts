@@ -25,7 +25,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     answers: {} as Record<string, any>,
     quizActive: false,
     timerActive: false,
-    gameCode: '' as string
+    gameCode: '' as string,
+    questionStats: {} as Record<number, { correct: number, total: number }>,
+    totalPlayersJoined: 0
   };
 
   io.on('connection', (socket) => {
@@ -60,6 +62,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         correctAnswers: 0
       };
       
+      if (gameState.quizActive) {
+        gameState.totalPlayersJoined += 1;
+      }
+      
       socket.join('players');
       io.to('host').emit('player-joined', gameState.players);
       socket.emit('join-success', { playerId: socket.id, playerName });
@@ -71,6 +77,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       gameState.quizActive = true;
       gameState.answers = {};
       gameState.gameCode = generateGameCode();
+      gameState.questionStats = {};
+      gameState.totalPlayersJoined = Object.keys(gameState.players).length;
       
       Object.keys(gameState.players).forEach(id => {
         gameState.players[id].score = 0;
@@ -136,6 +144,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const question = gameState.quiz.questions[gameState.currentQuestion];
       const isCorrect = answerIndex === question.correctAnswer;
       
+      // Track question statistics
+      if (!gameState.questionStats[gameState.currentQuestion]) {
+        gameState.questionStats[gameState.currentQuestion] = { correct: 0, total: 0 };
+      }
+      gameState.questionStats[gameState.currentQuestion].total += 1;
+      if (isCorrect) {
+        gameState.questionStats[gameState.currentQuestion].correct += 1;
+      }
+      
       let points = 0;
       if (isCorrect) {
         points = 100;
@@ -200,7 +217,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (gameState.currentQuestion < gameState.quiz.questions.length) {
         io.emit('next-question-ready', gameState.currentQuestion);
       } else {
-        io.emit('quiz-finished', gameState.players);
+        io.emit('quiz-finished', {
+          players: gameState.players,
+          questionStats: gameState.questionStats,
+          quiz: gameState.quiz,
+          totalPlayersJoined: gameState.totalPlayersJoined
+        });
       }
     });
 

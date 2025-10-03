@@ -97,6 +97,25 @@
   <div id="finish-screen" class="screen hidden">
     <div class="container">
       <h1 class="title">🏆 Quiz Complete!</h1>
+      
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <h2>📊 Quiz Statistics</h2>
+        <div id="quiz-stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+          <div style="padding: 1rem; background: linear-gradient(135deg, var(--action-blue), var(--playful-purple)); color: white; border-radius: 12px; text-align: center;">
+            <div style="font-size: 0.9rem; opacity: 0.9;">Average Score</div>
+            <div style="font-size: 2rem; font-weight: 900;" id="stat-avg-score" data-testid="text-avg-score">0</div>
+          </div>
+          <div style="padding: 1rem; background: linear-gradient(135deg, var(--sunshine-yellow), var(--playful-orange)); color: white; border-radius: 12px; text-align: center;">
+            <div style="font-size: 0.9rem; opacity: 0.9;">Completion Rate</div>
+            <div style="font-size: 2rem; font-weight: 900;" id="stat-completion" data-testid="text-completion">0%</div>
+          </div>
+          <div style="padding: 1rem; background: linear-gradient(135deg, var(--alert-red), var(--playful-pink)); color: white; border-radius: 12px; text-align: center;">
+            <div style="font-size: 0.9rem; opacity: 0.9;">Hardest Question</div>
+            <div style="font-size: 2rem; font-weight: 900;" id="stat-hardest" data-testid="text-hardest">-</div>
+          </div>
+        </div>
+      </div>
+      
       <div class="card">
         <h2>Final Scores</h2>
         <table class="leaderboard">

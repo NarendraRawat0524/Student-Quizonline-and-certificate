@@ -77,9 +77,9 @@ socket.on('quiz-loaded', (data) => {
   updateLeaderboard(data.players);
 });
 
-socket.on('quiz-finished', (players) => {
-  finalPlayers = players;
-  const sortedPlayers = Object.values(players).sort((a, b) => b.score - a.score);
+socket.on('quiz-finished', (data) => {
+  finalPlayers = data.players;
+  const sortedPlayers = Object.values(data.players).sort((a, b) => b.score - a.score);
   const tbody = document.getElementById('final-scores');
   tbody.innerHTML = '';
   
@@ -93,6 +93,11 @@ socket.on('quiz-finished', (players) => {
     `;
     tbody.appendChild(tr);
   });
+  
+  // Display statistics
+  if (data.questionStats && data.quiz) {
+    displayStatistics(data.players, data.questionStats, data.quiz, data.totalPlayersJoined);
+  }
   
   showFinishScreen();
 });
@@ -322,6 +327,43 @@ function updateLeaderboard(players) {
     `;
     tbody.appendChild(tr);
   });
+}
+
+function displayStatistics(players, questionStats, quiz, totalPlayersJoined) {
+  const playerArray = Object.values(players);
+  
+  // Calculate average score
+  const totalScore = playerArray.reduce((sum, p) => sum + p.score, 0);
+  const avgScore = playerArray.length > 0 ? Math.round(totalScore / playerArray.length) : 0;
+  document.getElementById('stat-avg-score').textContent = avgScore;
+  
+  // Calculate completion rate (players who finished vs players who joined)
+  const playersCompleted = playerArray.length;
+  const completionRate = totalPlayersJoined > 0 
+    ? Math.round((playersCompleted / totalPlayersJoined) * 100) 
+    : 0;
+  document.getElementById('stat-completion').textContent = `${completionRate}%`;
+  
+  // Find hardest question (lowest correct percentage)
+  let hardestQuestion = null;
+  let lowestCorrectRate = 100;
+  
+  Object.keys(questionStats).forEach(qIndex => {
+    const stats = questionStats[qIndex];
+    if (stats.total > 0) {
+      const correctRate = (stats.correct / stats.total) * 100;
+      if (correctRate < lowestCorrectRate) {
+        lowestCorrectRate = correctRate;
+        hardestQuestion = parseInt(qIndex) + 1;
+      }
+    }
+  });
+  
+  if (hardestQuestion !== null) {
+    document.getElementById('stat-hardest').textContent = `#${hardestQuestion}`;
+  } else {
+    document.getElementById('stat-hardest').textContent = '-';
+  }
 }
 
 function downloadCSV() {
