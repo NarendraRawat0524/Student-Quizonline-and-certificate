@@ -36,6 +36,13 @@
             <p class="empty-state">No topics yet. Create one to organize your quizzes!</p>
           </div>
         </div>
+
+        <h2>Quick Load (JSON)</h2>
+        <textarea id="quiz-json" placeholder='Paste quiz JSON here or click "Generate Sample Quiz"' data-testid="input-quiz-json"></textarea>
+        <div class="button-group">
+          <button onclick="generateSampleQuiz()" class="btn btn-secondary" data-testid="button-generate-sample">Generate Sample Quiz</button>
+          <button onclick="loadQuiz()" class="btn btn-primary" data-testid="button-load-quiz">Load Quiz</button>
+        </div>
       </div>
       
       <div class="players-waiting card">
