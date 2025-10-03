@@ -107,20 +107,41 @@ socket.on('answer-result', (data) => {
   document.getElementById('player-score').textContent = currentScore;
   updateStreakBadge();
   
-  if (data.isCorrect) {
-    playSuccess(); // Play success sound
-    launchConfetti(); // Launch confetti animation
-    
-    // Show streak bonus notice if applicable
-    if (data.streak >= 2) {
-      showStreakNotice();
+  // Visual feedback on selected button
+  const selectedButton = document.querySelector('.answer-btn.selected');
+  if (selectedButton) {
+    if (data.isCorrect) {
+      selectedButton.classList.add('correct');
+      selectedButton.classList.remove('selected');
+      playSuccess(); // Play success sound
+      launchConfetti(); // Launch confetti animation
+      
+      // Show streak bonus notice if applicable
+      if (data.streak >= 2) {
+        showStreakNotice();
+      }
+    } else {
+      selectedButton.classList.add('incorrect');
+      selectedButton.classList.remove('selected');
     }
   }
 });
 
 socket.on('results', (data) => {
   stopTimer();
-  showResultScreen(data);
+  
+  // Highlight correct answer
+  const buttons = document.querySelectorAll('.answer-btn');
+  buttons.forEach((btn, index) => {
+    if (index === data.correctAnswer) {
+      btn.classList.add('correct');
+    }
+  });
+  
+  // Wait a moment to show the correct answer, then show results screen
+  setTimeout(() => {
+    showResultScreen(data);
+  }, 2000);
 });
 
 socket.on('next-question-ready', (questionIndex) => {

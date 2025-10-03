@@ -221,6 +221,33 @@ textarea {
   transform: scale(1.05);
 }
 
+.answer-btn.correct {
+  background: #22c55e !important;
+  border-color: white !important;
+  border-width: 8px;
+  color: white !important;
+  animation: pulse-correct 0.5s ease;
+}
+
+.answer-btn.incorrect {
+  background: #ef4444 !important;
+  border-color: white !important;
+  border-width: 8px;
+  color: white !important;
+  animation: shake 0.5s ease;
+}
+
+@keyframes pulse-correct {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-10px); }
+  75% { transform: translateX(10px); }
+}
+
 .answer-btn.option-0 {
   background: var(--answer-red);
   border-color: var(--answer-red);
