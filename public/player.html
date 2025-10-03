@@ -11,6 +11,19 @@
   <div id="join-screen" class="screen">
     <div class="container">
       <h1 class="title">🎮 Join Quiz!</h1>
+      
+      <div class="card" style="background: linear-gradient(135deg, hsl(145, 75%, 95%), hsl(220, 85%, 95%)); border: 2px solid var(--success-green); margin-bottom: 1.5rem;">
+        <h2 style="color: var(--success-green); margin-bottom: 0.75rem;">📖 How to Play</h2>
+        <ul style="color: var(--text-primary); line-height: 1.7; margin-left: 1.25rem;">
+          <li><strong>Get Game Code:</strong> Your teacher will give you a 4-digit code</li>
+          <li><strong>Enter Code & Name:</strong> Type the code and your name below</li>
+          <li><strong>Wait for Start:</strong> You'll see a waiting screen until the quiz begins</li>
+          <li><strong>Answer Questions:</strong> Click on your answer before time runs out!</li>
+          <li><strong>Build Streaks:</strong> Answer 2+ questions correctly for +50 bonus points</li>
+          <li><strong>Have Fun:</strong> Watch for confetti on correct answers! 🎉</li>
+        </ul>
+      </div>
+      
       <div class="card">
         <input type="text" id="game-code-input" placeholder="Enter 4-digit game code" class="large-input" maxlength="4" pattern="[0-9]*" inputmode="numeric" data-testid="input-game-code" style="margin-bottom: 1rem;">
         <input type="text" id="player-name" placeholder="Enter your name" class="large-input" data-testid="input-player-name">
