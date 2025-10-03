@@ -712,6 +712,8 @@ async function deleteQuiz(quizId) {
   }
 }
 
+let pendingQuizData = null;
+
 async function loadSavedQuiz(quizId) {
   const button = document.querySelector(`[data-testid="button-load-quiz-${quizId}"]`);
   const originalText = button.textContent;
@@ -727,15 +729,81 @@ async function loadSavedQuiz(quizId) {
     
     const quiz = await response.json();
     
-    // Load the quiz into the socket system
-    // questions is already a JS object from JSONB
-    socket.emit('load-quiz', quiz.questions);
-    showNotification(`Quiz "${quiz.title}" loaded!`, 'success');
+    // Show preview modal with full quiz object
+    showQuizPreview(quiz.questions);
+    pendingQuizData = quiz.questions;
+    
+    button.disabled = false;
+    button.textContent = originalText;
   } catch (error) {
     console.error('Error loading saved quiz:', error);
     showNotification('Failed to load quiz. Please try again.', 'error');
     button.disabled = false;
     button.textContent = originalText;
+  }
+}
+
+function showQuizPreview(quizData) {
+  const modal = document.getElementById('quiz-preview-modal');
+  const title = document.getElementById('preview-title');
+  const count = document.getElementById('preview-count');
+  const questionsContainer = document.getElementById('preview-questions');
+  
+  title.textContent = quizData.title || 'Quiz Preview';
+  count.textContent = quizData.questions?.length || 0;
+  
+  questionsContainer.innerHTML = '';
+  
+  // Show first 3 questions
+  const questionsToShow = (quizData.questions || []).slice(0, 3);
+  questionsToShow.forEach((q, index) => {
+    const questionDiv = document.createElement('div');
+    questionDiv.className = 'preview-question';
+    
+    // Create question title safely using textContent
+    const questionTitle = document.createElement('div');
+    questionTitle.className = 'preview-question-title';
+    questionTitle.textContent = `Question ${index + 1}: ${q.question}`;
+    questionDiv.appendChild(questionTitle);
+    
+    // Create answers container
+    const answersDiv = document.createElement('div');
+    answersDiv.className = 'preview-answers';
+    
+    // Create each answer safely
+    q.answers.forEach((answer, i) => {
+      const answerDiv = document.createElement('div');
+      answerDiv.className = `preview-answer ${i === q.correctAnswer ? 'correct' : ''}`;
+      answerDiv.textContent = `${answer} ${i === q.correctAnswer ? '✓' : ''}`;
+      answersDiv.appendChild(answerDiv);
+    });
+    
+    questionDiv.appendChild(answersDiv);
+    questionsContainer.appendChild(questionDiv);
+  });
+  
+  if (quizData.questions?.length > 3) {
+    const moreDiv = document.createElement('div');
+    moreDiv.style.cssText = 'text-align: center; color: var(--text-secondary); font-style: italic; margin-top: 1rem;';
+    moreDiv.textContent = `+ ${quizData.questions.length - 3} more questions...`;
+    questionsContainer.appendChild(moreDiv);
+  }
+  
+  modal.classList.remove('hidden');
+}
+
+function closePreviewModal() {
+  const modal = document.getElementById('quiz-preview-modal');
+  modal.classList.add('hidden');
+  pendingQuizData = null;
+}
+
+function confirmLoadQuiz() {
+  if (pendingQuizData) {
+    socket.emit('load-quiz', pendingQuizData);
+    const title = pendingQuizData.title || 'Quiz';
+    showNotification(`Quiz "${title}" loaded!`, 'success');
+    closePreviewModal();
   }
 }
 

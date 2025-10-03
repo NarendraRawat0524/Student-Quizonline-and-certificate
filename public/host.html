@@ -172,6 +172,28 @@
     </div>
   </div>
 
+  <!-- Quiz Preview Modal -->
+  <div id="quiz-preview-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="preview-title">Quiz Preview</h2>
+        <button onclick="closePreviewModal()" class="btn-close" data-testid="button-close-preview">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="preview-info" style="margin-bottom: 1.5rem;">
+          <p><strong>Questions:</strong> <span id="preview-count">0</span></p>
+        </div>
+        <div id="preview-questions">
+          <!-- Questions preview will be inserted here -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closePreviewModal()" class="btn btn-secondary" data-testid="button-cancel-preview">Cancel</button>
+        <button onclick="confirmLoadQuiz()" class="btn btn-primary" data-testid="button-confirm-load">Load Quiz</button>
+      </div>
+    </div>
+  </div>
+
   <script src="/socket.io/socket.io.js"></script>
   <script src="utils.js"></script>
   <script src="host.js"></script>
