@@ -34,27 +34,38 @@ Preferred communication style: Simple, everyday language.
 
 **Express + Socket.IO Server**: Node.js/Express server with Socket.IO for real-time bidirectional communication between hosts and players.
 
-**In-Memory Game State**: All active game state (players, current quiz, scores, streaks) is stored in server memory without database persistence. This design prioritizes:
-- Low latency for real-time interactions
-- Simplicity (no database queries during active gameplay)
-- Ephemerality (games are live sessions, not persisted)
+**Multi-Room Game Architecture** (Production-Ready): Supports concurrent isolated games using room-based state management:
 
-**Key Game State Properties**:
+- **gameRooms Map**: Stores isolated game state keyed by unique 4-digit game codes
+- **socketToRoom Map**: Tracks which room (game code) each socket belongs to
+- **Unique Game Codes**: Collision-safe generation ensures each game has a unique 4-digit code (1000-9999)
+- **Room-Scoped Channels**: Socket.IO rooms (`game-${code}`, `host-${code}`, `players-${code}`) ensure event isolation
+- **State Isolation**: All emitted objects are deep-cloned to prevent shared reference issues between rooms
+- **Clean Lifecycle**: Host disconnect cleans up entire room (timers, state), player disconnect only removes from their room
+
+**Key Game State Properties** (per room):
+- `hostId`: Socket ID of the host
 - `players`: Object mapping socket IDs to player data (name, score, streak)
 - `quiz`: Currently loaded quiz with questions and answers
 - `currentQuestion`: Index of active question
 - `timerDuration`: Configurable countdown duration (5-60 seconds)
 - `answers`: Player responses for current question
 - `quizActive`, `timerActive`: Flags for game flow control
+- `timerId`: NodeJS timeout reference for cleanup
+- `questionStats`, `totalPlayersJoined`: Analytics data
 
 ### Real-Time Communication Pattern
 
-**Socket.IO Events**:
+**Socket.IO Events** (all room-scoped):
 - **Host events**: `host-join`, `load-quiz`, `set-timer`, `start-question`, `show-results`, `next-question`
-- **Player events**: `player-join`, `submit-answer`
-- **Broadcast events**: `player-joined`, `player-left`, `question-started`, `time-up`, `player-answered`, `quiz-loaded`
+- **Player events**: `player-join` (with game code), `submit-answer`
+- **Broadcast events**: `player-joined`, `player-left`, `question-started`, `time-up`, `player-answered`, `quiz-loaded`, `host-disconnected`
 
-**Flow**: Host triggers actions → Server updates state → Server broadcasts updates to all connected clients
+**Flow**: 
+1. Host joins → Server generates unique game code → Creates isolated room
+2. Players join with code → Server validates and adds to correct room
+3. Host triggers actions → Server updates room state → Server broadcasts to room only
+4. Complete isolation between concurrent games
 
 ### Design System
 
