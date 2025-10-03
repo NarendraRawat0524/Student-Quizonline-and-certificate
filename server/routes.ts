@@ -11,9 +11,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
   const io = new SocketIOServer(httpServer);
 
-  // Serve static files from public directory
-  app.use(express.static(path.join(__dirname, '../public')));
-
   // Game state
   let gameState = {
     players: {} as Record<string, any>,
