@@ -20,6 +20,13 @@
         </div>
         
         <h2>📚 Your Quiz Library</h2>
+        
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+          <a href="/creator.html" class="btn btn-primary" style="display: inline-block; padding: 1rem 2rem; font-size: 1.1rem; text-decoration: none; background: linear-gradient(135deg, var(--playful-purple), var(--action-blue)); border: none; border-radius: 12px; color: white; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" data-testid="link-creator">
+            ✨ Create New Quiz →
+          </a>
+        </div>
+        
         <div class="topic-management">
           <div class="topic-create">
             <input type="text" id="new-topic-name" placeholder="Enter topic name (e.g., Fractions, Grammar)" data-testid="input-topic-name">
@@ -28,18 +35,6 @@
           <div id="topics-list" class="topics-list" data-testid="list-topics">
             <p class="empty-state">No topics yet. Create one to organize your quizzes!</p>
           </div>
-        </div>
-
-        <h2>Load Quiz (Old Method)</h2>
-        <div style="text-align: center; margin-bottom: 1rem; padding: 1rem; background: linear-gradient(135deg, var(--sunshine-yellow), var(--playful-orange)); border-radius: 12px;">
-          <a href="/creator.html" style="color: white; text-decoration: none; font-weight: 800; font-size: 1.1rem; display: block;" data-testid="link-creator">
-            ✨ Create Custom Quiz (No JSON Required!) →
-          </a>
-        </div>
-        <textarea id="quiz-json" placeholder='Paste quiz JSON here or click "Generate Sample Quiz"' data-testid="input-quiz-json"></textarea>
-        <div class="button-group">
-          <button onclick="generateSampleQuiz()" class="btn btn-secondary" data-testid="button-generate-sample">Generate Sample Quiz</button>
-          <button onclick="loadQuiz()" class="btn btn-primary" data-testid="button-load-quiz">Load Quiz</button>
         </div>
       </div>
       
