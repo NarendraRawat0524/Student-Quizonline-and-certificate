@@ -140,6 +140,12 @@ body {
   color: var(--text-primary);
 }
 
+.quiz-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
 .empty-state {
   text-align: center;
   color: var(--text-secondary);

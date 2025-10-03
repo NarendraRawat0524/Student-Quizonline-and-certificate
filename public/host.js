@@ -539,7 +539,10 @@ function displayTopics() {
           topicQuizzes.map(quiz => `
             <div class="quiz-item" data-testid="quiz-${quiz.id}">
               <span class="quiz-title">${quiz.title}</span>
-              <button onclick="loadSavedQuiz('${quiz.id}')" class="btn btn-primary" data-testid="button-load-quiz-${quiz.id}">Load Quiz</button>
+              <div class="quiz-actions">
+                <button onclick="loadSavedQuiz('${quiz.id}')" class="btn btn-primary" data-testid="button-load-quiz-${quiz.id}">Load Quiz</button>
+                <button onclick="deleteQuiz('${quiz.id}')" class="btn btn-secondary" style="padding: 0.5rem 0.75rem;" data-testid="button-delete-quiz-${quiz.id}">🗑️</button>
+              </div>
             </div>
           `).join('')
         }
@@ -597,6 +600,27 @@ async function deleteTopic(topicId) {
   } catch (error) {
     console.error('Error deleting topic:', error);
     alert('Failed to delete topic');
+  }
+}
+
+async function deleteQuiz(quizId) {
+  if (!confirm('Delete this quiz? This cannot be undone!')) {
+    return;
+  }
+  
+  try {
+    const response = await fetch(`/api/quizzes/${quizId}`, {
+      method: 'DELETE'
+    });
+    
+    if (response.ok) {
+      await loadTopics();
+    } else {
+      alert('Failed to delete quiz');
+    }
+  } catch (error) {
+    console.error('Error deleting quiz:', error);
+    alert('Failed to delete quiz');
   }
 }
 
