@@ -1,0 +1,89 @@
+# Kahoot-Style Quiz App
+
+## Overview
+
+This is a real-time, kid-friendly quiz game application inspired by Kahoot. The application enables live interactive quizzes where a host controls the game flow and multiple players compete simultaneously. The system features countdown timers, streak bonuses, visual feedback with confetti effects, and sound effects - all designed with a vibrant, playful interface optimized for young learners.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Dual Interface Pattern**: The application uses two separate frontend approaches:
+
+1. **React SPA (Vite + React)**: Modern single-page application setup using Vite as the build tool, React for the UI framework, and TanStack Query for data fetching. This includes shadcn/ui component library with Radix UI primitives and Tailwind CSS for styling. Located in `/client/src`.
+
+2. **Vanilla HTML/CSS/JS**: Standalone quiz game interface with three static pages (landing, host, player) served from `/public`. Uses Socket.IO for real-time communication without React overhead. This approach provides simpler, more direct control for the quiz game functionality.
+
+**Rationale**: The dual approach allows flexibility - the React infrastructure is available for potential future features requiring complex state management, while the vanilla implementation keeps the core quiz game lightweight and performant.
+
+### Backend Architecture
+
+**Express + Socket.IO Server**: Node.js/Express server with Socket.IO for real-time bidirectional communication between hosts and players.
+
+**In-Memory Game State**: All active game state (players, current quiz, scores, streaks) is stored in server memory without database persistence. This design prioritizes:
+- Low latency for real-time interactions
+- Simplicity (no database queries during active gameplay)
+- Ephemerality (games are live sessions, not persisted)
+
+**Key Game State Properties**:
+- `players`: Object mapping socket IDs to player data (name, score, streak)
+- `quiz`: Currently loaded quiz with questions and answers
+- `currentQuestion`: Index of active question
+- `timerDuration`: Configurable countdown duration (5-60 seconds)
+- `answers`: Player responses for current question
+- `quizActive`, `timerActive`: Flags for game flow control
+
+### Real-Time Communication Pattern
+
+**Socket.IO Events**:
+- **Host events**: `host-join`, `load-quiz`, `set-timer`, `start-question`, `show-results`, `next-question`
+- **Player events**: `player-join`, `submit-answer`
+- **Broadcast events**: `player-joined`, `player-left`, `question-started`, `time-up`, `player-answered`, `quiz-loaded`
+
+**Flow**: Host triggers actions → Server updates state → Server broadcasts updates to all connected clients
+
+### Design System
+
+**Kid-Friendly Visual Design**: Inspired by Kahoot's high-energy educational game aesthetic:
+
+- **Color-coded feedback**: Action Blue (primary), Success Green (correct), Alert Red (incorrect/time warnings), Warning Orange (10-second countdown), Streak Gold (achievements)
+- **Typography**: Nunito/Poppins for readability, Fredoka One for playful headings
+- **Interactive feedback**: Confetti animations on correct answers, pulsing animations for timer warnings, sound effects using Web Audio API
+- **Responsive timer states**: Visual color transitions (blue → orange at 10s → red/pulsing at 5s)
+
+**Design Files**: 
+- `/design_guidelines.md`: Comprehensive design specifications including color palette, typography scale, and Kahoot-inspired principles
+- `/tailwind.config.ts`: Extended Tailwind configuration with custom colors and border radius values
+- `/client/src/index.css`: Global styles and CSS custom properties
+
+### External Dependencies
+
+**Real-Time Communication**:
+- **Socket.IO**: WebSocket library for bidirectional event-based communication between hosts/players and server
+
+**UI Framework (React Path)**:
+- **Radix UI**: Accessible, unstyled component primitives (dialogs, dropdowns, toasts, etc.)
+- **shadcn/ui**: Pre-styled component collection built on Radix UI
+- **Tailwind CSS**: Utility-first CSS framework
+- **TanStack Query**: Server state management and data fetching
+
+**Database (Optional)**:
+- **Drizzle ORM**: TypeScript ORM configured for PostgreSQL
+- **@neondatabase/serverless**: Neon database driver for serverless PostgreSQL
+- **Note**: Database schema exists (`shared/schema.ts` with users table) but is not actively used in current quiz game implementation. Game state is ephemeral and memory-based.
+
+**Build Tools**:
+- **Vite**: Fast frontend build tool and dev server
+- **esbuild**: JavaScript bundler for production server build
+- **tsx**: TypeScript execution for development
+
+**Optional AI Integration**:
+- **Google Gemini API**: Configured for potential future AI-powered quiz question generation (not currently implemented)
+- **Setup**: Uses Replit Secrets for `GEMINI_API_KEY` environment variable
+
+**Audio**:
+- **Web Audio API**: Browser-native audio synthesis for beep and success sound effects (no external audio library dependencies)
