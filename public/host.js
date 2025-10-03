@@ -490,9 +490,136 @@ function downloadCSV() {
   window.URL.revokeObjectURL(url);
 }
 
+// ============ TOPIC MANAGEMENT ============
+
+let topics = [];
+let quizzes = [];
+
+async function loadTopics() {
+  try {
+    const [topicsRes, quizzesRes] = await Promise.all([
+      fetch('/api/topics'),
+      fetch('/api/quizzes')
+    ]);
+    
+    topics = await topicsRes.json();
+    quizzes = await quizzesRes.json();
+    
+    displayTopics();
+  } catch (error) {
+    console.error('Error loading topics:', error);
+  }
+}
+
+function displayTopics() {
+  const container = document.getElementById('topics-list');
+  
+  if (topics.length === 0) {
+    container.innerHTML = '<p class="empty-state">No topics yet. Create one to organize your quizzes!</p>';
+    return;
+  }
+  
+  container.innerHTML = '';
+  
+  topics.forEach(topic => {
+    const topicQuizzes = quizzes.filter(q => q.topicId === topic.id);
+    
+    const topicCard = document.createElement('div');
+    topicCard.className = 'topic-card';
+    topicCard.setAttribute('data-testid', `topic-${topic.id}`);
+    
+    topicCard.innerHTML = `
+      <div class="topic-header">
+        <span class="topic-name">${topic.name}</span>
+        <button onclick="deleteTopic('${topic.id}')" class="btn btn-secondary" data-testid="button-delete-topic-${topic.id}">🗑️ Delete</button>
+      </div>
+      <div class="topic-quizzes" id="quizzes-${topic.id}">
+        ${topicQuizzes.length === 0 ? 
+          '<p style="color: var(--text-secondary); font-size: 0.9rem;">No quizzes yet. Create one in the Quiz Creator!</p>' :
+          topicQuizzes.map(quiz => `
+            <div class="quiz-item" data-testid="quiz-${quiz.id}">
+              <span class="quiz-title">${quiz.title}</span>
+              <button onclick="loadSavedQuiz('${quiz.id}')" class="btn btn-primary" data-testid="button-load-quiz-${quiz.id}">Load Quiz</button>
+            </div>
+          `).join('')
+        }
+      </div>
+    `;
+    
+    container.appendChild(topicCard);
+  });
+}
+
+async function createTopic() {
+  const input = document.getElementById('new-topic-name');
+  const name = input.value.trim();
+  
+  if (!name) {
+    alert('Please enter a topic name!');
+    return;
+  }
+  
+  try {
+    const response = await fetch('/api/topics', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name })
+    });
+    
+    if (response.ok) {
+      input.value = '';
+      await loadTopics();
+    } else {
+      const error = await response.json();
+      alert(error.error || 'Failed to create topic');
+    }
+  } catch (error) {
+    console.error('Error creating topic:', error);
+    alert('Failed to create topic');
+  }
+}
+
+async function deleteTopic(topicId) {
+  if (!confirm('Delete this topic and all its quizzes? This cannot be undone!')) {
+    return;
+  }
+  
+  try {
+    const response = await fetch(`/api/topics/${topicId}`, {
+      method: 'DELETE'
+    });
+    
+    if (response.ok) {
+      await loadTopics();
+    } else {
+      alert('Failed to delete topic');
+    }
+  } catch (error) {
+    console.error('Error deleting topic:', error);
+    alert('Failed to delete topic');
+  }
+}
+
+async function loadSavedQuiz(quizId) {
+  try {
+    const response = await fetch(`/api/quizzes/${quizId}`);
+    const quiz = await response.json();
+    
+    // Load the quiz into the socket system
+    // questions is already a JS object from JSONB
+    socket.emit('load-quiz', quiz.questions);
+  } catch (error) {
+    console.error('Error loading saved quiz:', error);
+    alert('Failed to load quiz');
+  }
+}
+
 // ============ INITIALIZATION ============
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Load topics and quizzes
+  loadTopics();
+  
   // Check for pending quiz from creator
   const pendingQuiz = localStorage.getItem('pendingQuiz');
   if (pendingQuiz) {

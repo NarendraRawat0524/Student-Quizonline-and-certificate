@@ -5,6 +5,7 @@ let questionCount = 0;
 // Initialize with one blank question
 document.addEventListener('DOMContentLoaded', () => {
   addQuestion();
+  loadTopics();
 });
 
 function addQuestion() {
@@ -196,5 +197,129 @@ function copyToHost() {
     
     // Navigate to host page
     window.location.href = '/host.html';
+  }
+}
+
+// ============ TOPIC MANAGEMENT ============
+
+async function loadTopics() {
+  try {
+    const response = await fetch('/api/topics');
+    const topics = await response.json();
+    
+    const select = document.getElementById('topic-select');
+    select.innerHTML = '<option value="">Select a topic...</option>';
+    
+    topics.forEach(topic => {
+      const option = document.createElement('option');
+      option.value = topic.id;
+      option.textContent = topic.name;
+      select.appendChild(option);
+    });
+  } catch (error) {
+    console.error('Error loading topics:', error);
+  }
+}
+
+async function saveToLibrary() {
+  const title = document.getElementById('quiz-title').value.trim();
+  const topicId = document.getElementById('topic-select').value;
+  
+  if (!title) {
+    alert('Please enter a quiz title!');
+    return;
+  }
+  
+  if (!topicId) {
+    alert('Please select a topic to save this quiz to!');
+    return;
+  }
+  
+  // Build the quiz object (same as generateJSON but without displaying)
+  const questions = [];
+  let hasError = false;
+  let errorMessage = '';
+  
+  const questionCards = document.querySelectorAll('.question-card');
+  questionCards.forEach((card, index) => {
+    const questionInput = card.querySelector('.question-input');
+    const answerInputs = card.querySelectorAll('.answer-input');
+    const correctRadio = card.querySelector('input[type="radio"]:checked');
+    
+    const questionText = questionInput.value.trim();
+    if (!questionText) {
+      hasError = true;
+      errorMessage = `Question ${index + 1} is empty!`;
+      return;
+    }
+    
+    const answers = [];
+    answerInputs.forEach(input => {
+      const text = input.value.trim();
+      if (!text) {
+        hasError = true;
+        errorMessage = `Question ${index + 1} has empty answers!`;
+        return;
+      }
+      answers.push(text);
+    });
+    
+    if (!correctRadio) {
+      hasError = true;
+      errorMessage = `Question ${index + 1} doesn't have a correct answer selected!`;
+      return;
+    }
+    
+    const correctAnswer = parseInt(correctRadio.value);
+    
+    questions.push({
+      question: questionText,
+      answers: answers,
+      correctAnswer: correctAnswer
+    });
+  });
+  
+  if (hasError) {
+    alert(errorMessage);
+    return;
+  }
+  
+  if (questions.length === 0) {
+    alert('Please add at least one question!');
+    return;
+  }
+  
+  const quizData = {
+    title: title,
+    questions: questions
+  };
+  
+  try {
+    const response = await fetch('/api/quizzes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: title,
+        topicId: topicId,
+        questions: quizData
+      })
+    });
+    
+    if (response.ok) {
+      alert('✅ Quiz saved to library!');
+      // Optionally clear the form
+      document.getElementById('quiz-title').value = '';
+      document.getElementById('topic-select').value = '';
+      // Clear questions
+      document.getElementById('questions-container').innerHTML = '';
+      questionCount = 0;
+      addQuestion();
+    } else {
+      const error = await response.json();
+      alert(error.error || 'Failed to save quiz');
+    }
+  } catch (error) {
+    console.error('Error saving quiz:', error);
+    alert('Failed to save quiz');
   }
 }

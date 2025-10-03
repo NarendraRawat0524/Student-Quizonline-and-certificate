@@ -141,11 +141,21 @@
         data-testid="input-quiz-title"
       >
       
+      <div style="margin-bottom: 2rem;">
+        <label style="display: block; font-weight: 700; margin-bottom: 0.5rem; color: var(--action-blue);">Save to Topic:</label>
+        <select id="topic-select" class="quiz-title-input" style="font-size: 1rem;" data-testid="select-topic">
+          <option value="">Select a topic...</option>
+        </select>
+      </div>
+      
       <div id="questions-container"></div>
       
       <div class="creator-actions">
         <button onclick="addQuestion()" class="btn btn-primary" data-testid="button-add-question">
           ➕ Add Question
+        </button>
+        <button onclick="saveToLibrary()" class="btn btn-primary" data-testid="button-save-library" style="background: var(--playful-purple);">
+          💾 Save to Library
         </button>
         <button onclick="generateJSON()" class="btn btn-secondary" data-testid="button-generate-json">
           📋 Generate JSON

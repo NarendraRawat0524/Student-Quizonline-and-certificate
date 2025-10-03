@@ -4,6 +4,16 @@
 
 This is a real-time, kid-friendly quiz game application inspired by Kahoot. The application enables live interactive quizzes where a host controls the game flow and multiple players compete simultaneously. The system features countdown timers, streak bonuses, visual feedback with confetti effects, and sound effects - all designed with a vibrant, playful interface optimized for young learners.
 
+### Key Features
+
+- **Topic-Based Quiz Library**: Teachers can create topics (e.g., "Fractions", "Grammar") and organize quizzes within them for easy management and reuse
+- **Quiz Creator**: Visual quiz builder with no JSON required - create questions with multiple choice answers
+- **Persistent Storage**: Quizzes are saved to PostgreSQL database and can be loaded anytime
+- **Real-Time Gameplay**: Live multiplayer quiz sessions with countdown timers and instant feedback
+- **Scoring System**: Points based on speed and accuracy, with streak bonuses for consecutive correct answers
+- **Awards & Badges**: Perfect Score, Streak Master, and Top Scorer badges displayed on finish screen
+- **Statistics Dashboard**: Completion rates, correct answer percentages, and CSV export for analysis
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -71,10 +81,14 @@ Preferred communication style: Simple, everyday language.
 - **Tailwind CSS**: Utility-first CSS framework
 - **TanStack Query**: Server state management and data fetching
 
-**Database (Optional)**:
+**Database & Persistence**:
 - **Drizzle ORM**: TypeScript ORM configured for PostgreSQL
 - **@neondatabase/serverless**: Neon database driver for serverless PostgreSQL
-- **Note**: Database schema exists (`shared/schema.ts` with users table) but is not actively used in current quiz game implementation. Game state is ephemeral and memory-based.
+- **Quiz Library Storage**: PostgreSQL database now actively used for persistent quiz storage with topic organization
+  - **Topics**: Teachers create topics (e.g., "Fractions", "Grammar") to organize quizzes
+  - **Quizzes**: Each quiz is saved with title, topic association, and questions (stored as JSONB)
+  - **Schema**: `topics` table (id, name, userId) and `quizzes` table (id, title, topicId, questions, userId)
+- **Game State**: Still ephemeral and memory-based for active gameplay (no persistence of live game sessions)
 
 **Build Tools**:
 - **Vite**: Fast frontend build tool and dev server
