@@ -3,6 +3,8 @@ import { createServer, type Server } from "http";
 import { Server as SocketIOServer } from "socket.io";
 import path from "path";
 import { fileURLToPath } from "url";
+import { storage } from "./storage";
+import { insertTopicSchema, insertQuizSchema } from "@shared/schema";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -233,6 +235,109 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.log('User disconnected:', socket.id);
     });
+  });
+
+  // REST API Routes for Topics and Quizzes
+  
+  // Topics
+  app.get("/api/topics", async (req, res) => {
+    try {
+      const topics = await storage.getTopics();
+      res.json(topics);
+    } catch (error) {
+      console.error("Error fetching topics:", error);
+      res.status(500).json({ error: "Failed to fetch topics" });
+    }
+  });
+
+  app.post("/api/topics", async (req, res) => {
+    try {
+      const topic = insertTopicSchema.parse(req.body);
+      const newTopic = await storage.createTopic(topic);
+      res.status(201).json(newTopic);
+    } catch (error) {
+      console.error("Error creating topic:", error);
+      res.status(400).json({ error: "Failed to create topic" });
+    }
+  });
+
+  app.delete("/api/topics/:id", async (req, res) => {
+    try {
+      await storage.deleteTopic(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting topic:", error);
+      res.status(500).json({ error: "Failed to delete topic" });
+    }
+  });
+
+  // Quizzes
+  app.get("/api/quizzes", async (req, res) => {
+    try {
+      const quizzes = await storage.getQuizzes();
+      res.json(quizzes);
+    } catch (error) {
+      console.error("Error fetching quizzes:", error);
+      res.status(500).json({ error: "Failed to fetch quizzes" });
+    }
+  });
+
+  app.get("/api/topics/:topicId/quizzes", async (req, res) => {
+    try {
+      const quizzes = await storage.getQuizzesByTopic(req.params.topicId);
+      res.json(quizzes);
+    } catch (error) {
+      console.error("Error fetching quizzes by topic:", error);
+      res.status(500).json({ error: "Failed to fetch quizzes" });
+    }
+  });
+
+  app.get("/api/quizzes/:id", async (req, res) => {
+    try {
+      const quiz = await storage.getQuiz(req.params.id);
+      if (!quiz) {
+        return res.status(404).json({ error: "Quiz not found" });
+      }
+      res.json(quiz);
+    } catch (error) {
+      console.error("Error fetching quiz:", error);
+      res.status(500).json({ error: "Failed to fetch quiz" });
+    }
+  });
+
+  app.post("/api/quizzes", async (req, res) => {
+    try {
+      const quiz = insertQuizSchema.parse(req.body);
+      const newQuiz = await storage.createQuiz(quiz);
+      res.status(201).json(newQuiz);
+    } catch (error) {
+      console.error("Error creating quiz:", error);
+      res.status(400).json({ error: "Failed to create quiz" });
+    }
+  });
+
+  app.put("/api/quizzes/:id", async (req, res) => {
+    try {
+      const quiz = insertQuizSchema.partial().parse(req.body);
+      const updatedQuiz = await storage.updateQuiz(req.params.id, quiz);
+      if (!updatedQuiz) {
+        return res.status(404).json({ error: "Quiz not found" });
+      }
+      res.json(updatedQuiz);
+    } catch (error) {
+      console.error("Error updating quiz:", error);
+      res.status(400).json({ error: "Failed to update quiz" });
+    }
+  });
+
+  app.delete("/api/quizzes/:id", async (req, res) => {
+    try {
+      await storage.deleteQuiz(req.params.id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting quiz:", error);
+      res.status(500).json({ error: "Failed to delete quiz" });
+    }
   });
 
   return httpServer;
