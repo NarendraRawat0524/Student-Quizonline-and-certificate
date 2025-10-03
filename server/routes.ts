@@ -55,7 +55,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: playerName,
         score: 0,
         streak: 0,
-        lastAnswer: null
+        maxStreak: 0,
+        lastAnswer: null,
+        correctAnswers: 0
       };
       
       socket.join('players');
@@ -73,7 +75,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       Object.keys(gameState.players).forEach(id => {
         gameState.players[id].score = 0;
         gameState.players[id].streak = 0;
+        gameState.players[id].maxStreak = 0;
         gameState.players[id].lastAnswer = null;
+        gameState.players[id].correctAnswers = 0;
       });
       
       io.to('host').emit('quiz-loaded', { 
@@ -142,6 +146,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         player.streak += 1;
         player.score += points;
+        player.correctAnswers += 1;
+        
+        // Update max streak if current streak is higher
+        if (player.streak > player.maxStreak) {
+          player.maxStreak = player.streak;
+        }
       } else {
         player.streak = 0;
       }

@@ -6,6 +6,7 @@ let timerInterval = null;
 let timeRemaining = 15;
 let totalPlayers = 0;
 let answersReceived = 0;
+let finalPlayers = {};
 
 // ============ SOCKET EVENT HANDLERS ============
 
@@ -77,6 +78,7 @@ socket.on('quiz-loaded', (data) => {
 });
 
 socket.on('quiz-finished', (players) => {
+  finalPlayers = players;
   const sortedPlayers = Object.values(players).sort((a, b) => b.score - a.score);
   const tbody = document.getElementById('final-scores');
   tbody.innerHTML = '';
@@ -91,6 +93,8 @@ socket.on('quiz-finished', (players) => {
     `;
     tbody.appendChild(tr);
   });
+  
+  showFinishScreen();
 });
 
 // ============ GAME FUNCTIONS ============
@@ -318,6 +322,44 @@ function updateLeaderboard(players) {
     `;
     tbody.appendChild(tr);
   });
+}
+
+function downloadCSV() {
+  if (Object.keys(finalPlayers).length === 0) {
+    alert('No player data available to export!');
+    return;
+  }
+  
+  const sortedPlayers = Object.values(finalPlayers).sort((a, b) => b.score - a.score);
+  const totalQuestions = currentQuiz ? currentQuiz.questions.length : 0;
+  
+  // CSV Header
+  let csv = 'Rank,Player Name,Final Score,Max Streak,Total Correct,Total Questions\n';
+  
+  // CSV Rows
+  sortedPlayers.forEach((player, index) => {
+    const rank = index + 1;
+    const name = player.name.replace(/"/g, '""'); // Escape quotes
+    const correctAnswers = player.correctAnswers || 0;
+    const maxStreak = player.maxStreak || 0;
+    csv += `${rank},"${name}",${player.score},${maxStreak},${correctAnswers},${totalQuestions}\n`;
+  });
+  
+  // Create download
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  
+  // Generate filename with date
+  const date = new Date().toISOString().split('T')[0];
+  const quizTitle = currentQuiz ? currentQuiz.title.replace(/[^a-z0-9]/gi, '_') : 'Quiz';
+  a.download = `${quizTitle}_Results_${date}.csv`;
+  
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.URL.revokeObjectURL(url);
 }
 
 // ============ INITIALIZATION ============

@@ -111,7 +111,12 @@
           <tbody id="final-scores">
           </tbody>
         </table>
-        <button onclick="location.reload()" class="btn btn-primary btn-large" data-testid="button-new-quiz">Start New Quiz</button>
+        <div class="button-group" style="margin-top: 1.5rem;">
+          <button onclick="downloadCSV()" class="btn btn-success btn-large" data-testid="button-download-csv" style="background: var(--success-green);">
+            📥 Download Results (CSV)
+          </button>
+          <button onclick="location.reload()" class="btn btn-primary btn-large" data-testid="button-new-quiz">Start New Quiz</button>
+        </div>
       </div>
     </div>
   </div>
