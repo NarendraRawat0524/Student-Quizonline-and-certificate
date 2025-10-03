@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Game</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="screen">
+    <div class="container" style="max-width: 600px;">
+      <h1 class="title">🎮 Kahoot-Style Quiz Game</h1>
+      
+      <div class="card" style="margin-bottom: 2rem;">
+        <h2 style="text-align: center; margin-bottom: 2rem;">Choose Your Role</h2>
+        
+        <a href="/host.html" style="text-decoration: none;">
+          <button class="btn btn-primary btn-large" data-testid="button-go-to-host">
+            🎯 I'm the Host
+          </button>
+        </a>
+        
+        <a href="/player.html" style="text-decoration: none;">
+          <button class="btn btn-secondary btn-large" data-testid="button-go-to-player">
+            🎮 I'm a Player
+          </button>
+        </a>
+      </div>
+      
+      <div class="card" style="background: hsl(220, 85%, 55%); color: white;">
+        <h3 style="margin-bottom: 1rem;">Features:</h3>
+        <ul style="list-style: none; padding: 0;">
+          <li style="padding: 0.5rem 0;">⏱️ Countdown timer with auto-lock</li>
+          <li style="padding: 0.5rem 0;">🔥 Streak bonuses (+50 for 2+ correct)</li>
+          <li style="padding: 0.5rem 0;">🎉 Confetti on correct answers</li>
+          <li style="padding: 0.5rem 0;">🔊 Sound effects (beep + success)</li>
+          <li style="padding: 0.5rem 0;">🌈 Kid-friendly colorful design</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -14,6 +14,11 @@ app.use(express.urlencoded({ extended: false }));
 // Serve quiz app static files BEFORE Vite middleware
 app.use(express.static(path.join(__dirname, '../public')));
 
+// Explicitly handle root path to serve quiz landing page
+app.get('/', (_req, res) => {
+  res.sendFile(path.join(__dirname, '../public/index.html'));
+});
+
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
