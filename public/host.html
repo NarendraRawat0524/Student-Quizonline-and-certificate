@@ -38,15 +38,20 @@
     <div class="host-layout">
       <div class="host-left">
         <div class="timer-display" id="timer-display" data-testid="text-timer">15</div>
+        <div class="answer-progress" id="answer-progress" data-testid="text-answer-progress">0/0 students answered</div>
         
         <div class="card question-card">
           <div class="question-number" id="question-number">Question 1</div>
           <h2 class="question-text" id="question-text"></h2>
           <div class="answers-preview" id="answers-preview"></div>
+          <div class="correct-answer-display hidden" id="correct-answer-display">
+            <strong>Correct Answer:</strong> <span id="correct-answer-text"></span>
+          </div>
         </div>
         
         <div class="host-controls">
           <button onclick="startQuestion()" id="start-btn" class="btn btn-primary btn-large" data-testid="button-start-question">▶ Start Question</button>
+          <button onclick="endQuestionEarly()" id="end-early-btn" class="btn btn-secondary btn-large hidden" data-testid="button-end-early">⏹ End Question Early</button>
           <button onclick="showResults()" id="results-btn" class="btn btn-secondary btn-large hidden" data-testid="button-show-results">Show Results</button>
           <button onclick="nextQuestion()" id="next-btn" class="btn btn-primary btn-large hidden" data-testid="button-next-question">Next Question →</button>
         </div>

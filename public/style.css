@@ -102,6 +102,31 @@ body {
   50% { transform: scale(1.08); }
 }
 
+.answer-progress {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 0.75rem;
+  margin-bottom: 1.5rem;
+  border-radius: 12px;
+  background: hsl(210, 20%, 95%);
+  color: var(--text-primary);
+  transition: all 0.3s;
+}
+
+.correct-answer-display {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: hsl(142, 50%, 95%);
+  border-left: 4px solid var(--success-green);
+  border-radius: 8px;
+  font-size: 1.1rem;
+}
+
+.correct-answer-display strong {
+  color: var(--success-green);
+}
+
 /* Buttons */
 .btn {
   padding: 0.75rem 2rem;

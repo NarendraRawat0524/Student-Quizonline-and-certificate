@@ -4,6 +4,8 @@ let currentQuiz = null;
 let currentQuestionIndex = 0;
 let timerInterval = null;
 let timeRemaining = 15;
+let totalPlayers = 0;
+let answersReceived = 0;
 
 // ============ SOCKET EVENT HANDLERS ============
 
@@ -13,18 +15,36 @@ socket.on('connect', () => {
 });
 
 socket.on('player-joined', (players) => {
+  totalPlayers = Object.keys(players).length;
   updatePlayersList(players);
   updateLeaderboard(players);
+  updateAnswerProgress();
 });
 
 socket.on('player-left', (players) => {
+  totalPlayers = Object.keys(players).length;
   updatePlayersList(players);
   updateLeaderboard(players);
+  updateAnswerProgress();
 });
 
 socket.on('player-answered', (data) => {
   console.log('Player answered:', data);
+  answersReceived = data.answerCount;
   updateLeaderboard(data.players);
+  updateAnswerProgress();
+  
+  // Show end early button if not all players answered yet
+  if (answersReceived < totalPlayers) {
+    document.getElementById('end-early-btn').classList.remove('hidden');
+  }
+  
+  // Auto-end if all players answered
+  if (answersReceived === totalPlayers && totalPlayers > 0) {
+    setTimeout(() => {
+      endQuestionEarly();
+    }, 1000);
+  }
 });
 
 socket.on('question-started', (data) => {
@@ -35,6 +55,7 @@ socket.on('question-started', (data) => {
 socket.on('time-up', () => {
   stopTimer();
   document.getElementById('start-btn').classList.add('hidden');
+  document.getElementById('end-early-btn').classList.add('hidden');
   document.getElementById('results-btn').classList.remove('hidden');
 });
 
@@ -142,8 +163,13 @@ function displayQuestion(index) {
   });
   
   document.getElementById('start-btn').classList.remove('hidden');
+  document.getElementById('end-early-btn').classList.add('hidden');
   document.getElementById('results-btn').classList.add('hidden');
   document.getElementById('next-btn').classList.add('hidden');
+  document.getElementById('correct-answer-display').classList.add('hidden');
+  
+  answersReceived = 0;
+  updateAnswerProgress();
   
   const timerDuration = parseInt(document.getElementById('timer-duration').value) || 15;
   timeRemaining = timerDuration;
@@ -152,8 +178,17 @@ function displayQuestion(index) {
 
 function startQuestion() {
   playBeep();
+  answersReceived = 0;
+  updateAnswerProgress();
+  document.getElementById('correct-answer-display').classList.add('hidden');
   socket.emit('start-question');
-  document.getElementById('start-btn').disabled = true;
+  document.getElementById('start-btn').classList.add('hidden');
+  document.getElementById('end-early-btn').classList.remove('hidden');
+}
+
+function endQuestionEarly() {
+  socket.emit('end-question');
+  document.getElementById('end-early-btn').classList.add('hidden');
 }
 
 function startTimer() {
@@ -193,6 +228,28 @@ function showResults() {
   socket.emit('show-results');
   document.getElementById('results-btn').classList.add('hidden');
   document.getElementById('next-btn').classList.remove('hidden');
+  
+  // Show correct answer
+  const question = currentQuiz.questions[currentQuestionIndex];
+  const correctAnswerText = question.answers[question.correctAnswer];
+  document.getElementById('correct-answer-text').textContent = correctAnswerText;
+  document.getElementById('correct-answer-display').classList.remove('hidden');
+}
+
+function updateAnswerProgress() {
+  const progress = document.getElementById('answer-progress');
+  if (progress) {
+    progress.textContent = `${answersReceived}/${totalPlayers} students answered`;
+    
+    // Add visual indicator
+    if (answersReceived === totalPlayers && totalPlayers > 0) {
+      progress.style.color = '#22c55e';
+      progress.style.fontWeight = 'bold';
+    } else {
+      progress.style.color = '';
+      progress.style.fontWeight = '';
+    }
+  }
 }
 
 function nextQuestion() {

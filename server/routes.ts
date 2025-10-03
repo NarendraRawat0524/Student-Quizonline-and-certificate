@@ -88,6 +88,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }, gameState.timerDuration * 1000);
     });
 
+    socket.on('end-question', () => {
+      if (gameState.timerActive) {
+        gameState.timerActive = false;
+        io.emit('time-up');
+        io.to('host').emit('answers-locked', gameState.answers);
+      }
+    });
+
     socket.on('submit-answer', (answerIndex) => {
       if (!gameState.timerActive) {
         socket.emit('answer-rejected', 'Time is up!');
@@ -130,12 +138,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         totalScore: player.score
       });
       
+      const answerCount = Object.keys(gameState.answers).length;
       io.to('host').emit('player-answered', {
         playerId: socket.id,
         playerName: player.name,
         answerIndex,
         isCorrect,
-        players: gameState.players
+        players: gameState.players,
+        answerCount: answerCount
       });
     });
 
