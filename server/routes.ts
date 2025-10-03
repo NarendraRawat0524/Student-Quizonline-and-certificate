@@ -13,9 +13,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
   const io = new SocketIOServer(httpServer);
 
-  // Helper function to generate 6-digit game code
+  // Helper function to generate 4-digit game code
   function generateGameCode(): string {
-    return Math.floor(100000 + Math.random() * 900000).toString();
+    return Math.floor(1000 + Math.random() * 9000).toString();
   }
 
   // Game state

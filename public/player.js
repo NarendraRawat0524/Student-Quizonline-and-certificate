@@ -105,9 +105,9 @@ function joinGame() {
     return;
   }
   
-  if (!gameCode || gameCode.length !== 6) {
+  if (!gameCode || gameCode.length !== 4) {
     const errorDiv = document.getElementById('join-error');
-    errorDiv.textContent = 'Please enter a valid 6-digit game code!';
+    errorDiv.textContent = 'Please enter a valid 4-digit game code!';
     errorDiv.classList.remove('hidden');
     return;
   }
