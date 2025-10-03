@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Player</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="join-screen" class="screen">
+    <div class="container">
+      <h1 class="title">🎮 Join Quiz!</h1>
+      <div class="card">
+        <input type="text" id="player-name" placeholder="Enter your name" class="large-input" data-testid="input-player-name">
+        <button onclick="joinGame()" class="btn btn-primary btn-large" data-testid="button-join">Join Game</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="waiting-screen" class="screen hidden">
+    <div class="container">
+      <h1 class="title">⏳ Waiting for quiz to start...</h1>
+      <div class="card">
+        <p class="welcome-text">Welcome, <strong id="player-name-display" data-testid="text-player-name"></strong>!</p>
+        <div class="pulse-animation">🎯</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="question-screen" class="screen hidden">
+    <div class="player-layout">
+      <div class="streak-badge" id="streak-badge" data-testid="badge-streak">🔥 0 Streak</div>
+      <div class="timer-display" id="player-timer" data-testid="text-player-timer">15</div>
+      
+      <div class="notice hidden" id="time-up-notice" data-testid="notice-time-up">⏳ Time up! Answers locked.</div>
+      <div class="notice notice-streak hidden" id="streak-notice" data-testid="notice-streak">🎉 +50 Streak Bonus!</div>
+      
+      <div class="card question-card">
+        <div class="question-number" id="player-question-number">Question 1</div>
+        <h2 class="question-text" id="player-question-text"></h2>
+      </div>
+      
+      <div class="answers-grid" id="answers-grid">
+      </div>
+      
+      <div class="score-display" data-testid="text-score">
+        Score: <strong id="player-score">0</strong>
+      </div>
+    </div>
+  </div>
+
+  <div id="result-screen" class="screen hidden">
+    <div class="container">
+      <h1 class="title" id="result-title">Results</h1>
+      <div class="card">
+        <div id="result-message" class="result-message"></div>
+        <p class="waiting-text">Waiting for next question...</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="final-screen" class="screen hidden">
+    <div class="container">
+      <h1 class="title">🏆 Quiz Complete!</h1>
+      <div class="card">
+        <h2>Your Final Score</h2>
+        <div class="final-score" id="final-score" data-testid="text-final-score">0</div>
+        <div class="final-streak">Final Streak: 🔥 <span id="final-streak">0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confetti-canvas"></canvas>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script src="player.js"></script>
+</body>
+</html>

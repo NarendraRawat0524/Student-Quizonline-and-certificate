@@ -1,0 +1,176 @@
+import express, { type Express } from "express";
+import { createServer, type Server } from "http";
+import { Server as SocketIOServer } from "socket.io";
+import path from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  const httpServer = createServer(app);
+  const io = new SocketIOServer(httpServer);
+
+  // Serve static files from public directory
+  app.use(express.static(path.join(__dirname, '../public')));
+
+  // Game state
+  let gameState = {
+    players: {} as Record<string, any>,
+    quiz: null as any,
+    currentQuestion: 0,
+    timerDuration: 15,
+    answers: {} as Record<string, any>,
+    quizActive: false,
+    timerActive: false
+  };
+
+  io.on('connection', (socket) => {
+    console.log('User connected:', socket.id);
+
+    socket.on('host-join', () => {
+      socket.join('host');
+      socket.emit('game-state', gameState);
+    });
+
+    socket.on('player-join', (playerName) => {
+      gameState.players[socket.id] = {
+        id: socket.id,
+        name: playerName,
+        score: 0,
+        streak: 0,
+        lastAnswer: null
+      };
+      
+      socket.join('players');
+      io.to('host').emit('player-joined', gameState.players);
+      socket.emit('join-success', { playerId: socket.id, playerName });
+    });
+
+    socket.on('load-quiz', (quiz) => {
+      gameState.quiz = quiz;
+      gameState.currentQuestion = 0;
+      gameState.quizActive = true;
+      gameState.answers = {};
+      
+      Object.keys(gameState.players).forEach(id => {
+        gameState.players[id].score = 0;
+        gameState.players[id].streak = 0;
+        gameState.players[id].lastAnswer = null;
+      });
+      
+      io.to('host').emit('quiz-loaded', { quiz, players: gameState.players });
+    });
+
+    socket.on('set-timer', (duration) => {
+      gameState.timerDuration = duration;
+      io.emit('timer-duration-updated', duration);
+    });
+
+    socket.on('start-question', () => {
+      const question = gameState.quiz.questions[gameState.currentQuestion];
+      gameState.answers = {};
+      gameState.timerActive = true;
+      
+      Object.keys(gameState.players).forEach(id => {
+        gameState.players[id].lastAnswer = null;
+      });
+      
+      io.emit('question-started', {
+        question,
+        questionIndex: gameState.currentQuestion,
+        timerDuration: gameState.timerDuration
+      });
+      
+      setTimeout(() => {
+        if (gameState.timerActive) {
+          gameState.timerActive = false;
+          io.emit('time-up');
+          io.to('host').emit('answers-locked', gameState.answers);
+        }
+      }, gameState.timerDuration * 1000);
+    });
+
+    socket.on('submit-answer', (answerIndex) => {
+      if (!gameState.timerActive) {
+        socket.emit('answer-rejected', 'Time is up!');
+        return;
+      }
+      
+      const player = gameState.players[socket.id];
+      if (!player) return;
+      
+      const question = gameState.quiz.questions[gameState.currentQuestion];
+      const isCorrect = answerIndex === question.correctAnswer;
+      
+      let points = 0;
+      if (isCorrect) {
+        points = 100;
+        
+        if (player.streak >= 1) {
+          points += 50;
+        }
+        
+        player.streak += 1;
+        player.score += points;
+      } else {
+        player.streak = 0;
+      }
+      
+      player.lastAnswer = isCorrect ? 'correct' : 'incorrect';
+      
+      gameState.answers[socket.id] = {
+        playerName: player.name,
+        answerIndex,
+        isCorrect,
+        points
+      };
+      
+      socket.emit('answer-result', {
+        isCorrect,
+        points,
+        streak: player.streak,
+        totalScore: player.score
+      });
+      
+      io.to('host').emit('player-answered', {
+        playerId: socket.id,
+        playerName: player.name,
+        answerIndex,
+        isCorrect,
+        players: gameState.players
+      });
+    });
+
+    socket.on('show-results', () => {
+      const question = gameState.quiz.questions[gameState.currentQuestion];
+      io.emit('results', {
+        question,
+        correctAnswer: question.correctAnswer,
+        answers: gameState.answers,
+        players: gameState.players
+      });
+    });
+
+    socket.on('next-question', () => {
+      gameState.currentQuestion += 1;
+      gameState.timerActive = false;
+      
+      if (gameState.currentQuestion < gameState.quiz.questions.length) {
+        io.emit('next-question-ready', gameState.currentQuestion);
+      } else {
+        io.emit('quiz-finished', gameState.players);
+      }
+    });
+
+    socket.on('disconnect', () => {
+      if (gameState.players[socket.id]) {
+        delete gameState.players[socket.id];
+        io.to('host').emit('player-left', gameState.players);
+      }
+      console.log('User disconnected:', socket.id);
+    });
+  });
+
+  return httpServer;
+}

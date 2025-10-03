@@ -1,0 +1,250 @@
+const socket = io();
+
+let currentQuiz = null;
+let currentQuestionIndex = 0;
+let timerInterval = null;
+let timeRemaining = 15;
+
+// Sound effects
+const beepSound = new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuEzvHajT0JGGm98OScTQwOUKrm7rltHAUzkNn0y3krBSh+yO7bj0ELENHL4KplGgcyltvvvXIqBSiDze3cjT0KGWO66OuiUhYLSJvh7rZlHwU2ltPxzYAyDCF0yO7UgCkFJHfH8N2RQAoUXrTp66hUFApGnuDyvmwhBSuEzvHajjwJGWm98OScTgwOUKvm7rltHQU0kNn0y3krBSh+yO7bkEELENHL4KplGgcyltvvvXIqBSiDze3cjT0KGWO66OyiURYLSJvh7rZlHwU2ltPxzYAyDCF0yO7UgCkFJHfH8N2RQQoUXrTp66hUFApGnuDyv2wiBSuEzvHajjwJGWm98OScTgwOUKvm7rltHQU0kNn0y3krBSh+yO7bkEELENHL4KplGgcyltvvvXIqBSiDze3cjT0KGWO66OyiURYLSJvh7rZlHwU2ltPxzYAyDCF0yO7UgCkFJHfH8N2RQQoUXrTp66hUFApGnuDyvmwhBSuEzvHajT0KGWi98OScTgwOUKvm7rltHQU0kNn0zHkrBSh+yO7bkEELENHL4KplGgcyltvvvXIqBSiDze3cjj0KGWO66OyiURYLSJvh7rZlHwU2ltPxzYAyDCF0yO7UgCkFJHfH8N2RQAoUXrTp66hUFApGnuDyvmwhBSuEzvHajT0KGWi98OScTgwOUKvm7rltHQU0kNn0zHkrBSh+yO7bkEELENHL4KplGgcyltvvvXIqBSiDze3cjj0KGWO66OyiURYLSJvh7rZlHwU2ltPxzYAyDCF0yO7UgCkFJHfH8N2RQAoUXrTp66hUFApGnuDyvmwhBSuEzvHajT0KGWi98OScTgwOUKvm7rltHQU0kNn0zHkrBSh+yO7bkEELENHL4KplGgcyltvvvXIqBSiDze3cjj0KGWO66OyiURYLSJvh7rZlHwU2ltPxzYAyDCF0yO7UgCkFJHfI8N2RQAoUXrTp66hUFApGnuDyvmwhBSuEzvHajT0KGWi98OScTgwOUKvm7rltHQU0kNn0zHkrBSh+yO7bkEELENHL4KplGgcyltvvvXIqBSiDze3cjj0KGWO66OyiURYLSJvh7rZlHwU2ltPxzYAyDCF0yO7UgCkFJHfI8N2RQAoUXrTp66hUFApGnuDyvmwhBSuEzvHajT0KGWi98OScTgwOUKvm7rltHQU0kNn0zHkrBSh+yO7bkEELENHL4KplGgcyltvvvXIqBSiDze3cjj0KGWO66OyiURYL');
+
+socket.on('connect', () => {
+  console.log('Connected to server');
+  socket.emit('host-join');
+});
+
+socket.on('player-joined', (players) => {
+  updatePlayersList(players);
+});
+
+socket.on('player-left', (players) => {
+  updatePlayersList(players);
+});
+
+socket.on('player-answered', (data) => {
+  updateLeaderboard(data.players);
+});
+
+socket.on('question-started', (data) => {
+  timeRemaining = data.timerDuration;
+  startTimer();
+});
+
+socket.on('time-up', () => {
+  stopTimer();
+  document.getElementById('start-btn').classList.add('hidden');
+  document.getElementById('results-btn').classList.remove('hidden');
+});
+
+socket.on('quiz-loaded', (data) => {
+  currentQuiz = data.quiz;
+  currentQuestionIndex = 0;
+  showGameScreen();
+  displayQuestion(0);
+  updateLeaderboard(data.players);
+});
+
+function setTimer() {
+  const duration = parseInt(document.getElementById('timer-duration').value);
+  if (duration >= 5 && duration <= 60) {
+    socket.emit('set-timer', duration);
+    timeRemaining = duration;
+    updateTimerDisplay();
+  }
+}
+
+function generateSampleQuiz() {
+  const sampleQuiz = {
+    title: "Fun Kids Quiz",
+    questions: [
+      {
+        question: "What color is the sky on a clear day?",
+        answers: ["Red", "Blue", "Green", "Yellow"],
+        correctAnswer: 1
+      },
+      {
+        question: "How many legs does a spider have?",
+        answers: ["6", "8", "10", "12"],
+        correctAnswer: 1
+      },
+      {
+        question: "What is 5 + 3?",
+        answers: ["6", "7", "8", "9"],
+        correctAnswer: 2
+      },
+      {
+        question: "Which animal says 'meow'?",
+        answers: ["Dog", "Cat", "Cow", "Pig"],
+        correctAnswer: 1
+      },
+      {
+        question: "How many sides does a triangle have?",
+        answers: ["2", "3", "4", "5"],
+        correctAnswer: 1
+      }
+    ]
+  };
+  
+  document.getElementById('quiz-json').value = JSON.stringify(sampleQuiz, null, 2);
+}
+
+function loadQuiz() {
+  try {
+    const quizData = JSON.parse(document.getElementById('quiz-json').value);
+    if (!quizData.questions || !Array.isArray(quizData.questions)) {
+      alert('Invalid quiz format. Please include a "questions" array.');
+      return;
+    }
+    socket.emit('load-quiz', quizData);
+  } catch (e) {
+    alert('Invalid JSON format. Please check your quiz data.');
+  }
+}
+
+function showGameScreen() {
+  document.getElementById('setup-screen').classList.add('hidden');
+  document.getElementById('game-screen').classList.remove('hidden');
+}
+
+function displayQuestion(index) {
+  const question = currentQuiz.questions[index];
+  document.getElementById('question-number').textContent = `Question ${index + 1} of ${currentQuiz.questions.length}`;
+  document.getElementById('question-text').textContent = question.question;
+  
+  const answersPreview = document.getElementById('answers-preview');
+  answersPreview.innerHTML = '';
+  question.answers.forEach((answer, i) => {
+    const div = document.createElement('div');
+    div.className = `answer-preview option-${i}`;
+    div.textContent = answer;
+    answersPreview.appendChild(div);
+  });
+  
+  // Reset buttons
+  document.getElementById('start-btn').classList.remove('hidden');
+  document.getElementById('results-btn').classList.add('hidden');
+  document.getElementById('next-btn').classList.add('hidden');
+  
+  // Reset timer display
+  const timerDuration = parseInt(document.getElementById('timer-duration').value) || 15;
+  timeRemaining = timerDuration;
+  updateTimerDisplay();
+}
+
+function startQuestion() {
+  beepSound.play().catch(() => {}); // Play beep sound
+  socket.emit('start-question');
+  document.getElementById('start-btn').disabled = true;
+}
+
+function startTimer() {
+  stopTimer();
+  updateTimerDisplay();
+  
+  timerInterval = setInterval(() => {
+    timeRemaining--;
+    updateTimerDisplay();
+    
+    if (timeRemaining <= 0) {
+      stopTimer();
+    }
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function updateTimerDisplay() {
+  const display = document.getElementById('timer-display');
+  display.textContent = timeRemaining;
+  
+  display.classList.remove('warning', 'danger');
+  if (timeRemaining <= 5) {
+    display.classList.add('danger');
+  } else if (timeRemaining <= 10) {
+    display.classList.add('warning');
+  }
+}
+
+function showResults() {
+  socket.emit('show-results');
+  document.getElementById('results-btn').classList.add('hidden');
+  document.getElementById('next-btn').classList.remove('hidden');
+}
+
+function nextQuestion() {
+  currentQuestionIndex++;
+  
+  if (currentQuestionIndex < currentQuiz.questions.length) {
+    socket.emit('next-question');
+    displayQuestion(currentQuestionIndex);
+    document.getElementById('start-btn').disabled = false;
+  } else {
+    socket.emit('next-question');
+    showFinishScreen();
+  }
+}
+
+function showFinishScreen() {
+  document.getElementById('game-screen').classList.add('hidden');
+  document.getElementById('finish-screen').classList.remove('hidden');
+}
+
+socket.on('quiz-finished', (players) => {
+  const sortedPlayers = Object.values(players).sort((a, b) => b.score - a.score);
+  const tbody = document.getElementById('final-scores');
+  tbody.innerHTML = '';
+  
+  sortedPlayers.forEach((player, index) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${index + 1}</td>
+      <td>${player.name}</td>
+      <td><strong>${player.score}</strong></td>
+      <td class="streak-cell">🔥 ${player.streak}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+});
+
+function updatePlayersList(players) {
+  const count = Object.keys(players).length;
+  document.getElementById('player-count').textContent = count;
+  
+  const list = document.getElementById('waiting-players');
+  list.innerHTML = '';
+  Object.values(players).forEach(player => {
+    const div = document.createElement('div');
+    div.textContent = `👤 ${player.name}`;
+    list.appendChild(div);
+  });
+}
+
+function updateLeaderboard(players) {
+  const sortedPlayers = Object.values(players).sort((a, b) => b.score - a.score);
+  const tbody = document.getElementById('leaderboard-body');
+  tbody.innerHTML = '';
+  
+  sortedPlayers.forEach(player => {
+    const tr = document.createElement('tr');
+    
+    let statusHtml = '-';
+    if (player.lastAnswer === 'correct') {
+      statusHtml = '<span class="answer-status correct">✓ Correct</span>';
+    } else if (player.lastAnswer === 'incorrect') {
+      statusHtml = '<span class="answer-status incorrect">✗ Wrong</span>';
+    }
+    
+    tr.innerHTML = `
+      <td>${player.name}</td>
+      <td><strong>${player.score}</strong></td>
+      <td class="streak-cell">${player.streak > 0 ? '🔥 ' + player.streak : '-'}</td>
+      <td>${statusHtml}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}

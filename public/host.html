@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Host</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="setup-screen" class="screen">
+    <div class="container">
+      <h1 class="title">🎮 Quiz Host</h1>
+      <div class="card">
+        <h2>Timer Settings</h2>
+        <div class="timer-setting">
+          <label for="timer-duration">Question Timer (seconds):</label>
+          <input type="number" id="timer-duration" value="15" min="5" max="60" data-testid="input-timer-duration">
+          <button onclick="setTimer()" class="btn btn-secondary" data-testid="button-set-timer">Set Timer</button>
+        </div>
+        
+        <h2>Load Quiz</h2>
+        <textarea id="quiz-json" placeholder='Paste quiz JSON here or click "Generate Sample Quiz"' data-testid="input-quiz-json"></textarea>
+        <div class="button-group">
+          <button onclick="generateSampleQuiz()" class="btn btn-secondary" data-testid="button-generate-sample">Generate Sample Quiz</button>
+          <button onclick="loadQuiz()" class="btn btn-primary" data-testid="button-load-quiz">Load Quiz</button>
+        </div>
+      </div>
+      
+      <div class="players-waiting card">
+        <h2>Players Joined: <span id="player-count">0</span></h2>
+        <div id="waiting-players"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="game-screen" class="screen hidden">
+    <div class="host-layout">
+      <div class="host-left">
+        <div class="timer-display" id="timer-display" data-testid="text-timer">15</div>
+        
+        <div class="card question-card">
+          <div class="question-number" id="question-number">Question 1</div>
+          <h2 class="question-text" id="question-text"></h2>
+          <div class="answers-preview" id="answers-preview"></div>
+        </div>
+        
+        <div class="host-controls">
+          <button onclick="startQuestion()" id="start-btn" class="btn btn-primary btn-large" data-testid="button-start-question">▶ Start Question</button>
+          <button onclick="showResults()" id="results-btn" class="btn btn-secondary btn-large hidden" data-testid="button-show-results">Show Results</button>
+          <button onclick="nextQuestion()" id="next-btn" class="btn btn-primary btn-large hidden" data-testid="button-next-question">Next Question →</button>
+        </div>
+      </div>
+      
+      <div class="host-right">
+        <div class="card">
+          <h2>Leaderboard</h2>
+          <table class="leaderboard" data-testid="table-leaderboard">
+            <thead>
+              <tr>
+                <th>Player</th>
+                <th>Score</th>
+                <th>Streak</th>
+                <th>Last Answer</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="finish-screen" class="screen hidden">
+    <div class="container">
+      <h1 class="title">🏆 Quiz Complete!</h1>
+      <div class="card">
+        <h2>Final Scores</h2>
+        <table class="leaderboard">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Player</th>
+              <th>Score</th>
+              <th>Final Streak</th>
+            </tr>
+          </thead>
+          <tbody id="final-scores">
+          </tbody>
+        </table>
+        <button onclick="location.reload()" class="btn btn-primary btn-large" data-testid="button-new-quiz">Start New Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="host.js"></script>
+</body>
+</html>
