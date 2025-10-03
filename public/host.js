@@ -62,6 +62,15 @@ socket.on('time-up', () => {
 socket.on('quiz-loaded', (data) => {
   currentQuiz = data.quiz;
   currentQuestionIndex = 0;
+  
+  // Display game code on both setup and game screens
+  if (data.gameCode) {
+    document.getElementById('game-code').textContent = data.gameCode;
+    document.getElementById('game-code-display').classList.remove('hidden');
+    document.getElementById('game-code-active').textContent = data.gameCode;
+    document.getElementById('game-code-display-active').classList.remove('hidden');
+  }
+  
   showGameScreen();
   displayQuestion(0);
   updateLeaderboard(data.players);

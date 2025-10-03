@@ -28,6 +28,12 @@
       </div>
       
       <div class="players-waiting card">
+        <div id="game-code-display" class="hidden" style="text-align: center; padding: 1.5rem; background: linear-gradient(135deg, var(--action-blue), var(--playful-purple)); color: white; border-radius: 16px; margin-bottom: 1.5rem;">
+          <div style="font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem;">📱 GAME CODE</div>
+          <div id="game-code" style="font-size: 3rem; font-weight: 900; letter-spacing: 0.3rem; font-family: 'Courier New', monospace;" data-testid="text-game-code"></div>
+          <div style="font-size: 0.9rem; margin-top: 0.5rem;">Students: Enter this code at /player.html</div>
+        </div>
+        
         <h2>Players Joined: <span id="player-count">0</span></h2>
         <div id="waiting-players"></div>
       </div>
@@ -58,6 +64,12 @@
       </div>
       
       <div class="host-right">
+        <div id="game-code-display-active" class="hidden" style="text-align: center; padding: 1.25rem; background: linear-gradient(135deg, var(--action-blue), var(--playful-purple)); color: white; border-radius: 16px; margin-bottom: 1.5rem;">
+          <div style="font-size: 0.9rem; font-weight: 600; margin-bottom: 0.4rem;">📱 GAME CODE</div>
+          <div id="game-code-active" style="font-size: 2.5rem; font-weight: 900; letter-spacing: 0.3rem; font-family: 'Courier New', monospace;" data-testid="text-game-code-active"></div>
+          <div style="font-size: 0.75rem; margin-top: 0.4rem;">Tell students to enter this code!</div>
+        </div>
+        
         <div class="card">
           <h2>Leaderboard</h2>
           <table class="leaderboard" data-testid="table-leaderboard">

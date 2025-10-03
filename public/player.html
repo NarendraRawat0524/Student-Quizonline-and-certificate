@@ -12,7 +12,9 @@
     <div class="container">
       <h1 class="title">🎮 Join Quiz!</h1>
       <div class="card">
+        <input type="text" id="game-code-input" placeholder="Enter 6-digit game code" class="large-input" maxlength="6" pattern="[0-9]*" inputmode="numeric" data-testid="input-game-code" style="margin-bottom: 1rem;">
         <input type="text" id="player-name" placeholder="Enter your name" class="large-input" data-testid="input-player-name">
+        <div id="join-error" class="error-message hidden" data-testid="text-join-error" style="color: var(--alert-red); padding: 0.75rem; margin: 0.5rem 0; background: hsl(0, 70%, 95%); border-radius: 8px; font-weight: 600;"></div>
         <button onclick="joinGame()" class="btn btn-primary btn-large" data-testid="button-join">Join Game</button>
       </div>
     </div>

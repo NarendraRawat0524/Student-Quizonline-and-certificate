@@ -11,6 +11,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
   const io = new SocketIOServer(httpServer);
 
+  // Helper function to generate 6-digit game code
+  function generateGameCode(): string {
+    return Math.floor(100000 + Math.random() * 900000).toString();
+  }
+
   // Game state
   let gameState = {
     players: {} as Record<string, any>,
@@ -19,7 +24,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     timerDuration: 15,
     answers: {} as Record<string, any>,
     quizActive: false,
-    timerActive: false
+    timerActive: false,
+    gameCode: '' as string
   };
 
   io.on('connection', (socket) => {
@@ -30,7 +36,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       socket.emit('game-state', gameState);
     });
 
-    socket.on('player-join', (playerName) => {
+    socket.on('player-join', (data) => {
+      const { playerName, gameCode } = data;
+      
+      // Validate game code if quiz is active
+      if (gameState.quizActive && gameCode !== gameState.gameCode) {
+        socket.emit('join-error', 'Invalid game code. Please check with your teacher.');
+        return;
+      }
+      
+      // If no quiz is active yet, allow joining without code (backwards compatibility)
+      if (!gameState.quizActive && !gameCode) {
+        // Allow joining
+      }
+      
       gameState.players[socket.id] = {
         id: socket.id,
         name: playerName,
@@ -49,6 +68,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       gameState.currentQuestion = 0;
       gameState.quizActive = true;
       gameState.answers = {};
+      gameState.gameCode = generateGameCode();
       
       Object.keys(gameState.players).forEach(id => {
         gameState.players[id].score = 0;
@@ -56,7 +76,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         gameState.players[id].lastAnswer = null;
       });
       
-      io.to('host').emit('quiz-loaded', { quiz, players: gameState.players });
+      io.to('host').emit('quiz-loaded', { 
+        quiz, 
+        players: gameState.players,
+        gameCode: gameState.gameCode 
+      });
     });
 
     socket.on('set-timer', (duration) => {

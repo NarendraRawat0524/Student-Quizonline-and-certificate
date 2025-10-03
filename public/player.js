@@ -17,7 +17,15 @@ socket.on('connect', () => {
 socket.on('join-success', (data) => {
   playerId = data.playerId;
   playerName = data.playerName;
+  document.getElementById('join-error').classList.add('hidden');
   showWaitingScreen();
+});
+
+socket.on('join-error', (message) => {
+  const errorDiv = document.getElementById('join-error');
+  errorDiv.textContent = message;
+  errorDiv.classList.remove('hidden');
+  playSound('wrong');
 });
 
 socket.on('question-started', (data) => {
@@ -88,11 +96,23 @@ socket.on('quiz-finished', (players) => {
 
 function joinGame() {
   const name = document.getElementById('player-name').value.trim();
-  if (name) {
-    socket.emit('player-join', name);
-  } else {
-    alert('Please enter your name!');
+  const gameCode = document.getElementById('game-code-input').value.trim();
+  
+  if (!name) {
+    const errorDiv = document.getElementById('join-error');
+    errorDiv.textContent = 'Please enter your name!';
+    errorDiv.classList.remove('hidden');
+    return;
   }
+  
+  if (!gameCode || gameCode.length !== 6) {
+    const errorDiv = document.getElementById('join-error');
+    errorDiv.textContent = 'Please enter a valid 6-digit game code!';
+    errorDiv.classList.remove('hidden');
+    return;
+  }
+  
+  socket.emit('player-join', { playerName: name, gameCode: gameCode });
 }
 
 function showWaitingScreen() {
@@ -241,8 +261,18 @@ function showFinalScreen(player) {
 
 document.addEventListener('DOMContentLoaded', () => {
   const nameInput = document.getElementById('player-name');
+  const codeInput = document.getElementById('game-code-input');
+  
   if (nameInput) {
     nameInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        joinGame();
+      }
+    });
+  }
+  
+  if (codeInput) {
+    codeInput.addEventListener('keypress', (e) => {
       if (e.key === 'Enter') {
         joinGame();
       }
