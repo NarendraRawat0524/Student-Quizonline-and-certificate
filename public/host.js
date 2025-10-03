@@ -8,6 +8,54 @@ let totalPlayers = 0;
 let answersReceived = 0;
 let finalPlayers = {};
 
+// Utility function for better notifications
+function showNotification(message, type = 'info') {
+  const notification = document.createElement('div');
+  notification.textContent = message;
+  
+  const colors = {
+    success: 'var(--success-green)',
+    error: 'var(--alert-red)',
+    info: 'var(--action-blue)',
+    warning: 'var(--warning-orange)'
+  };
+  
+  notification.style.cssText = `
+    position: fixed; 
+    top: 20px; 
+    right: 20px; 
+    background: ${colors[type] || colors.info}; 
+    color: white; 
+    padding: 1rem 2rem; 
+    border-radius: 12px; 
+    font-weight: 700; 
+    z-index: 9999; 
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    animation: slideIn 0.3s ease-out;
+  `;
+  
+  document.body.appendChild(notification);
+  
+  setTimeout(() => {
+    notification.style.animation = 'slideOut 0.3s ease-out';
+    setTimeout(() => notification.remove(), 300);
+  }, 3000);
+}
+
+function setLoading(buttonId, isLoading) {
+  const button = document.getElementById(buttonId);
+  if (!button) return;
+  
+  if (isLoading) {
+    button.disabled = true;
+    button.dataset.originalText = button.textContent;
+    button.textContent = '⏳ Loading...';
+  } else {
+    button.disabled = false;
+    button.textContent = button.dataset.originalText || button.textContent;
+  }
+}
+
 // ============ SOCKET EVENT HANDLERS ============
 
 socket.on('connect', () => {
@@ -496,11 +544,20 @@ let topics = [];
 let quizzes = [];
 
 async function loadTopics() {
+  const container = document.getElementById('topics-list');
+  
+  // Show loading state
+  container.innerHTML = '<p class="empty-state">⏳ Loading quiz library...</p>';
+  
   try {
     const [topicsRes, quizzesRes] = await Promise.all([
       fetch('/api/topics'),
       fetch('/api/quizzes')
     ]);
+    
+    if (!topicsRes.ok || !quizzesRes.ok) {
+      throw new Error('Failed to load quiz library');
+    }
     
     topics = await topicsRes.json();
     quizzes = await quizzesRes.json();
@@ -508,6 +565,8 @@ async function loadTopics() {
     displayTopics();
   } catch (error) {
     console.error('Error loading topics:', error);
+    container.innerHTML = '<p class="empty-state" style="color: var(--alert-red);">Failed to load quiz library. Please refresh the page.</p>';
+    showNotification('Failed to load quiz library. Please refresh the page.', 'error');
   }
 }
 
@@ -558,9 +617,14 @@ async function createTopic() {
   const name = input.value.trim();
   
   if (!name) {
-    alert('Please enter a topic name!');
+    showNotification('Please enter a topic name!', 'warning');
     return;
   }
+  
+  const button = document.querySelector('[data-testid="button-create-topic"]');
+  const originalText = button.textContent;
+  button.disabled = true;
+  button.textContent = '⏳ Creating...';
   
   try {
     const response = await fetch('/api/topics', {
@@ -572,13 +636,17 @@ async function createTopic() {
     if (response.ok) {
       input.value = '';
       await loadTopics();
+      showNotification(`Topic "${name}" created successfully!`, 'success');
     } else {
       const error = await response.json();
-      alert(error.error || 'Failed to create topic');
+      showNotification(error.error || 'Failed to create topic', 'error');
     }
   } catch (error) {
     console.error('Error creating topic:', error);
-    alert('Failed to create topic');
+    showNotification('Failed to create topic. Please try again.', 'error');
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
   }
 }
 
@@ -587,6 +655,11 @@ async function deleteTopic(topicId) {
     return;
   }
   
+  const button = document.querySelector(`[data-testid="button-delete-topic-${topicId}"]`);
+  const originalText = button.textContent;
+  button.disabled = true;
+  button.textContent = '⏳ Deleting...';
+  
   try {
     const response = await fetch(`/api/topics/${topicId}`, {
       method: 'DELETE'
@@ -594,12 +667,17 @@ async function deleteTopic(topicId) {
     
     if (response.ok) {
       await loadTopics();
+      showNotification('Topic deleted successfully!', 'success');
     } else {
-      alert('Failed to delete topic');
+      showNotification('Failed to delete topic', 'error');
+      button.disabled = false;
+      button.textContent = originalText;
     }
   } catch (error) {
     console.error('Error deleting topic:', error);
-    alert('Failed to delete topic');
+    showNotification('Failed to delete topic. Please try again.', 'error');
+    button.disabled = false;
+    button.textContent = originalText;
   }
 }
 
@@ -608,6 +686,11 @@ async function deleteQuiz(quizId) {
     return;
   }
   
+  const button = document.querySelector(`[data-testid="button-delete-quiz-${quizId}"]`);
+  const originalText = button.textContent;
+  button.disabled = true;
+  button.textContent = '⏳';
+  
   try {
     const response = await fetch(`/api/quizzes/${quizId}`, {
       method: 'DELETE'
@@ -615,26 +698,44 @@ async function deleteQuiz(quizId) {
     
     if (response.ok) {
       await loadTopics();
+      showNotification('Quiz deleted successfully!', 'success');
     } else {
-      alert('Failed to delete quiz');
+      showNotification('Failed to delete quiz', 'error');
+      button.disabled = false;
+      button.textContent = originalText;
     }
   } catch (error) {
     console.error('Error deleting quiz:', error);
-    alert('Failed to delete quiz');
+    showNotification('Failed to delete quiz. Please try again.', 'error');
+    button.disabled = false;
+    button.textContent = originalText;
   }
 }
 
 async function loadSavedQuiz(quizId) {
+  const button = document.querySelector(`[data-testid="button-load-quiz-${quizId}"]`);
+  const originalText = button.textContent;
+  button.disabled = true;
+  button.textContent = '⏳ Loading...';
+  
   try {
     const response = await fetch(`/api/quizzes/${quizId}`);
+    
+    if (!response.ok) {
+      throw new Error('Failed to load quiz');
+    }
+    
     const quiz = await response.json();
     
     // Load the quiz into the socket system
     // questions is already a JS object from JSONB
     socket.emit('load-quiz', quiz.questions);
+    showNotification(`Quiz "${quiz.title}" loaded!`, 'success');
   } catch (error) {
     console.error('Error loading saved quiz:', error);
-    alert('Failed to load quiz');
+    showNotification('Failed to load quiz. Please try again.', 'error');
+    button.disabled = false;
+    button.textContent = originalText;
   }
 }
 
