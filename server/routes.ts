@@ -13,47 +13,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const httpServer = createServer(app);
   const io = new SocketIOServer(httpServer);
 
-  // Helper function to generate 4-digit game code
-  function generateGameCode(): string {
-    return Math.floor(1000 + Math.random() * 9000).toString();
+  // Helper function to generate unique 4-digit game code
+  function generateGameCode(existingCodes: Set<string>): string {
+    let code: string;
+    do {
+      code = Math.floor(1000 + Math.random() * 9000).toString();
+    } while (existingCodes.has(code));
+    return code;
   }
 
-  // Game state
-  let gameState = {
-    players: {} as Record<string, any>,
-    quiz: null as any,
-    currentQuestion: 0,
-    timerDuration: 15,
-    answers: {} as Record<string, any>,
-    quizActive: false,
-    timerActive: false,
-    gameCode: '' as string,
-    questionStats: {} as Record<number, { correct: number, total: number }>,
-    totalPlayersJoined: 0
-  };
+  // Track multiple game rooms by game code
+  const gameRooms = new Map<string, {
+    hostId: string;
+    players: Record<string, any>;
+    quiz: any;
+    currentQuestion: number;
+    timerDuration: number;
+    answers: Record<string, any>;
+    quizActive: boolean;
+    timerActive: boolean;
+    questionStats: Record<number, { correct: number, total: number }>;
+    totalPlayersJoined: number;
+    timerId?: NodeJS.Timeout;
+  }>();
+
+  // Track which room each socket is in
+  const socketToRoom = new Map<string, string>();
+
+  // Helper to get game state for a socket
+  function getGameState(socketId: string) {
+    const gameCode = socketToRoom.get(socketId);
+    if (!gameCode) return null;
+    return gameRooms.get(gameCode);
+  }
 
   io.on('connection', (socket) => {
     console.log('User connected:', socket.id);
 
     socket.on('host-join', () => {
-      socket.join('host');
-      socket.emit('game-state', gameState);
+      // Generate unique game code for this host
+      const gameCode = generateGameCode(new Set(gameRooms.keys()));
+      
+      // Create new game room
+      gameRooms.set(gameCode, {
+        hostId: socket.id,
+        players: {},
+        quiz: null,
+        currentQuestion: 0,
+        timerDuration: 15,
+        answers: {},
+        quizActive: false,
+        timerActive: false,
+        questionStats: {},
+        totalPlayersJoined: 0
+      });
+      
+      socketToRoom.set(socket.id, gameCode);
+      socket.join(`game-${gameCode}`);
+      socket.join(`host-${gameCode}`);
+      
+      const gameState = gameRooms.get(gameCode)!;
+      // Send deep clone to avoid shared reference issues
+      socket.emit('game-state', JSON.parse(JSON.stringify(gameState)));
     });
 
     socket.on('player-join', (data) => {
       const { playerName, gameCode } = data;
       
-      // Validate game code if quiz is active
-      if (gameState.quizActive && gameCode !== gameState.gameCode) {
+      // Validate game code exists
+      if (!gameCode || !gameRooms.has(gameCode)) {
         socket.emit('join-error', 'Invalid game code. Please check with your teacher.');
         return;
       }
       
-      // If no quiz is active yet, allow joining without code (backwards compatibility)
-      if (!gameState.quizActive && !gameCode) {
-        // Allow joining
-      }
+      const gameState = gameRooms.get(gameCode)!;
       
+      // Add player to room
       gameState.players[socket.id] = {
         id: socket.id,
         name: playerName,
@@ -68,17 +103,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         gameState.totalPlayersJoined += 1;
       }
       
-      socket.join('players');
-      io.to('host').emit('player-joined', gameState.players);
+      socketToRoom.set(socket.id, gameCode);
+      socket.join(`game-${gameCode}`);
+      socket.join(`players-${gameCode}`);
+      
+      io.to(`host-${gameCode}`).emit('player-joined', JSON.parse(JSON.stringify(gameState.players)));
       socket.emit('join-success', { playerId: socket.id, playerName });
     });
 
     socket.on('load-quiz', (quiz) => {
+      const gameState = getGameState(socket.id);
+      if (!gameState) return;
+      
+      const gameCode = socketToRoom.get(socket.id)!;
+      
       gameState.quiz = quiz;
       gameState.currentQuestion = 0;
       gameState.quizActive = true;
       gameState.answers = {};
-      gameState.gameCode = generateGameCode();
       gameState.questionStats = {};
       gameState.totalPlayersJoined = Object.keys(gameState.players).length;
       
@@ -90,19 +132,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         gameState.players[id].correctAnswers = 0;
       });
       
-      io.to('host').emit('quiz-loaded', { 
+      io.to(`host-${gameCode}`).emit('quiz-loaded', { 
         quiz, 
-        players: gameState.players,
-        gameCode: gameState.gameCode 
+        players: JSON.parse(JSON.stringify(gameState.players)),
+        gameCode: gameCode 
       });
     });
 
     socket.on('set-timer', (duration) => {
+      const gameState = getGameState(socket.id);
+      if (!gameState) return;
+      const gameCode = socketToRoom.get(socket.id)!;
+      
       gameState.timerDuration = duration;
-      io.emit('timer-duration-updated', duration);
+      io.to(`game-${gameCode}`).emit('timer-duration-updated', duration);
     });
 
     socket.on('start-question', () => {
+      const gameState = getGameState(socket.id);
+      if (!gameState) return;
+      const gameCode = socketToRoom.get(socket.id)!;
+      
       const question = gameState.quiz.questions[gameState.currentQuestion];
       gameState.answers = {};
       gameState.timerActive = true;
@@ -111,30 +161,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
         gameState.players[id].lastAnswer = null;
       });
       
-      io.emit('question-started', {
+      io.to(`game-${gameCode}`).emit('question-started', {
         question,
         questionIndex: gameState.currentQuestion,
         timerDuration: gameState.timerDuration
       });
       
-      setTimeout(() => {
+      // Clear existing timer if any
+      if (gameState.timerId) {
+        clearTimeout(gameState.timerId);
+      }
+      
+      gameState.timerId = setTimeout(() => {
         if (gameState.timerActive) {
           gameState.timerActive = false;
-          io.emit('time-up');
-          io.to('host').emit('answers-locked', gameState.answers);
+          io.to(`game-${gameCode}`).emit('time-up');
+          io.to(`host-${gameCode}`).emit('answers-locked', JSON.parse(JSON.stringify(gameState.answers)));
         }
       }, gameState.timerDuration * 1000);
     });
 
     socket.on('end-question', () => {
+      const gameState = getGameState(socket.id);
+      if (!gameState) return;
+      const gameCode = socketToRoom.get(socket.id)!;
+      
       if (gameState.timerActive) {
         gameState.timerActive = false;
-        io.emit('time-up');
-        io.to('host').emit('answers-locked', gameState.answers);
+        if (gameState.timerId) {
+          clearTimeout(gameState.timerId);
+        }
+        io.to(`game-${gameCode}`).emit('time-up');
+        io.to(`host-${gameCode}`).emit('answers-locked', JSON.parse(JSON.stringify(gameState.answers)));
       }
     });
 
     socket.on('submit-answer', (answerIndex) => {
+      const gameState = getGameState(socket.id);
+      if (!gameState) return;
+      const gameCode = socketToRoom.get(socket.id)!;
+      
       if (!gameState.timerActive) {
         socket.emit('answer-rejected', 'Time is up!');
         return;
@@ -192,36 +258,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       const answerCount = Object.keys(gameState.answers).length;
-      io.to('host').emit('player-answered', {
+      io.to(`host-${gameCode}`).emit('player-answered', {
         playerId: socket.id,
         playerName: player.name,
         answerIndex,
         isCorrect,
-        players: gameState.players,
+        players: JSON.parse(JSON.stringify(gameState.players)),
         answerCount: answerCount
       });
     });
 
     socket.on('show-results', () => {
+      const gameState = getGameState(socket.id);
+      if (!gameState) return;
+      const gameCode = socketToRoom.get(socket.id)!;
+      
       const question = gameState.quiz.questions[gameState.currentQuestion];
-      io.emit('results', {
+      io.to(`game-${gameCode}`).emit('results', {
         question,
         correctAnswer: question.correctAnswer,
-        answers: gameState.answers,
-        players: gameState.players
+        answers: JSON.parse(JSON.stringify(gameState.answers)),
+        players: JSON.parse(JSON.stringify(gameState.players))
       });
     });
 
     socket.on('next-question', () => {
+      const gameState = getGameState(socket.id);
+      if (!gameState) return;
+      const gameCode = socketToRoom.get(socket.id)!;
+      
       gameState.currentQuestion += 1;
       gameState.timerActive = false;
       
       if (gameState.currentQuestion < gameState.quiz.questions.length) {
-        io.emit('next-question-ready', gameState.currentQuestion);
+        io.to(`game-${gameCode}`).emit('next-question-ready', gameState.currentQuestion);
       } else {
-        io.emit('quiz-finished', {
-          players: gameState.players,
-          questionStats: gameState.questionStats,
+        io.to(`game-${gameCode}`).emit('quiz-finished', {
+          players: JSON.parse(JSON.stringify(gameState.players)),
+          questionStats: JSON.parse(JSON.stringify(gameState.questionStats)),
           quiz: gameState.quiz,
           totalPlayersJoined: gameState.totalPlayersJoined
         });
@@ -229,10 +303,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
 
     socket.on('disconnect', () => {
-      if (gameState.players[socket.id]) {
-        delete gameState.players[socket.id];
-        io.to('host').emit('player-left', gameState.players);
+      const gameCode = socketToRoom.get(socket.id);
+      if (!gameCode) {
+        console.log('User disconnected:', socket.id);
+        return;
       }
+      
+      const gameState = gameRooms.get(gameCode);
+      if (!gameState) return;
+      
+      // If host disconnects, clean up the room
+      if (gameState.hostId === socket.id) {
+        if (gameState.timerId) {
+          clearTimeout(gameState.timerId);
+        }
+        gameRooms.delete(gameCode);
+        io.to(`game-${gameCode}`).emit('host-disconnected');
+        console.log(`Host disconnected, room ${gameCode} cleaned up`);
+      } 
+      // If player disconnects, remove from players
+      else if (gameState.players[socket.id]) {
+        delete gameState.players[socket.id];
+        io.to(`host-${gameCode}`).emit('player-left', JSON.parse(JSON.stringify(gameState.players)));
+      }
+      
+      socketToRoom.delete(socket.id);
       console.log('User disconnected:', socket.id);
     });
   });
