@@ -149,7 +149,7 @@
       </div>
       
       <div class="card">
-        <h2>Final Scores</h2>
+        <h2>Final Scores & Certificates</h2>
         <table class="leaderboard">
           <thead>
             <tr>
@@ -157,13 +157,14 @@
               <th>Player</th>
               <th>Score</th>
               <th>Max Streak</th>
+              <th>Certificate</th>
             </tr>
           </thead>
           <tbody id="final-scores">
           </tbody>
         </table>
         <div class="button-group" style="margin-top: 1.5rem;">
-          <button onclick="downloadCSV()" class="btn btn-success btn-large" data-testid="button-download-csv" style="background: var(--success-green);">
+          <button onclick="downloadCSV()" class="btn btn-secondary btn-large" data-testid="button-download-csv">
             📥 Download Results (CSV)
           </button>
           <button onclick="location.reload()" class="btn btn-primary btn-large" data-testid="button-new-quiz">Start New Quiz</button>
@@ -194,6 +195,7 @@
     </div>
   </div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="/socket.io/socket.io.js"></script>
   <script src="utils.js"></script>
   <script src="host.js"></script>

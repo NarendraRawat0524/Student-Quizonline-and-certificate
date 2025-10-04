@@ -132,12 +132,18 @@ socket.on('quiz-finished', (data) => {
   tbody.innerHTML = '';
   
   sortedPlayers.forEach((player, index) => {
+    const playerId = Object.keys(data.players).find(id => data.players[id] === player);
     const tr = document.createElement('tr');
     tr.innerHTML = `
       <td>${index + 1}</td>
       <td>${player.name}</td>
       <td><strong>${player.score}</strong></td>
       <td class="streak-cell">🔥 ${player.maxStreak || 0}</td>
+      <td>
+        <button onclick="generateCertificate('${playerId}')" class="btn btn-primary" style="padding: 0.5rem 1rem; background: var(--playful-purple);" data-testid="button-certificate-${playerId}">
+          Download Certificate
+        </button>
+      </td>
     `;
     tbody.appendChild(tr);
   });
@@ -498,6 +504,120 @@ function displayBadges(players, quiz) {
     
     document.getElementById('badges-section').style.display = 'block';
   }
+}
+
+async function generateCertificate(playerId) {
+  const player = finalPlayers[playerId];
+  if (!player) {
+    alert('Player data not found!');
+    return;
+  }
+  
+  if (!currentQuiz || !currentQuiz.questions || currentQuiz.questions.length === 0) {
+    alert('Quiz data not available. Cannot generate certificate.');
+    return;
+  }
+  
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({
+    orientation: 'landscape',
+    unit: 'mm',
+    format: 'a4'
+  });
+  
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const totalQuestions = currentQuiz.questions.length;
+  const correctAnswers = player.correctAnswers || 0;
+  const percentage = Math.round((correctAnswers / totalQuestions) * 100);
+  
+  // Background gradient (using rectangles)
+  doc.setFillColor(240, 248, 255); // Light blue
+  doc.rect(0, 0, pageWidth, pageHeight, 'F');
+  
+  // Decorative border
+  doc.setLineWidth(3);
+  doc.setDrawColor(59, 130, 246); // Action blue
+  doc.rect(10, 10, pageWidth - 20, pageHeight - 20, 'S');
+  
+  doc.setLineWidth(1);
+  doc.setDrawColor(168, 85, 247); // Purple
+  doc.rect(12, 12, pageWidth - 24, pageHeight - 24, 'S');
+  
+  // Stars decoration
+  doc.setFillColor(255, 215, 0); // Gold
+  [30, 60, 90, 230, 260].forEach(x => {
+    doc.circle(x, 20, 3, 'F');
+  });
+  
+  // Certificate title
+  doc.setFontSize(48);
+  doc.setTextColor(59, 130, 246);
+  doc.setFont('helvetica', 'bold');
+  doc.text('CERTIFICATE', pageWidth / 2, 40, { align: 'center' });
+  
+  doc.setFontSize(20);
+  doc.setTextColor(100, 100, 100);
+  doc.text('OF ACHIEVEMENT', pageWidth / 2, 52, { align: 'center' });
+  
+  // Award line
+  doc.setFontSize(16);
+  doc.setTextColor(80, 80, 80);
+  doc.text('This certificate is proudly presented to', pageWidth / 2, 75, { align: 'center' });
+  
+  // Student name (highlighted)
+  doc.setFontSize(36);
+  doc.setTextColor(168, 85, 247); // Purple
+  doc.setFont('helvetica', 'bold');
+  doc.text(player.name, pageWidth / 2, 95, { align: 'center' });
+  
+  // Achievement details
+  doc.setFontSize(18);
+  doc.setTextColor(80, 80, 80);
+  doc.setFont('helvetica', 'normal');
+  doc.text('for successfully completing', pageWidth / 2, 110, { align: 'center' });
+  
+  // Quiz title
+  doc.setFontSize(24);
+  doc.setTextColor(59, 130, 246);
+  doc.setFont('helvetica', 'bold');
+  const quizTitle = currentQuiz ? currentQuiz.title : 'Quiz';
+  doc.text(quizTitle, pageWidth / 2, 125, { align: 'center' });
+  
+  // Score box
+  doc.setFillColor(34, 197, 94); // Green
+  doc.roundedRect(pageWidth / 2 - 50, 135, 100, 25, 5, 5, 'F');
+  
+  doc.setFontSize(22);
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.text(`${correctAnswers} out of ${totalQuestions} Correct!`, pageWidth / 2, 149, { align: 'center' });
+  
+  // Motivational message based on performance
+  let message = '';
+  if (percentage === 100) {
+    message = 'PERFECT SCORE! Outstanding achievement!';
+  } else if (percentage >= 80) {
+    message = 'Excellent work! Keep it up!';
+  } else if (percentage >= 60) {
+    message = 'Great effort! You are doing awesome!';
+  } else {
+    message = 'Good try! Keep practicing!';
+  }
+  
+  doc.setFontSize(18);
+  doc.setTextColor(168, 85, 247);
+  doc.text(message, pageWidth / 2, 170, { align: 'center' });
+  
+  // Date
+  doc.setFontSize(14);
+  doc.setTextColor(120, 120, 120);
+  const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  doc.text(`Completed on ${today}`, pageWidth / 2, 185, { align: 'center' });
+  
+  // Save PDF
+  const fileName = `${player.name.replace(/[^a-z0-9]/gi, '_')}_${quizTitle.replace(/[^a-z0-9]/gi, '_')}_Certificate.pdf`;
+  doc.save(fileName);
 }
 
 function downloadCSV() {
