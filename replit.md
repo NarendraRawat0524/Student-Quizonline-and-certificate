@@ -26,20 +26,21 @@ Preferred communication style: Simple, everyday language.
 
 1. **React SPA (Vite + React)**: Modern single-page application setup using Vite as the build tool, React for the UI framework, and TanStack Query for data fetching. This includes shadcn/ui component library with Radix UI primitives and Tailwind CSS for styling. Located in `/client/src`.
 
-2. **Vanilla HTML/CSS/JS**: Standalone quiz game interface with **four dedicated pages** served from `/public`:
-   - **Landing (index.html)**: 4 navigation buttons (Library, Host, Join, Create) with colorful gradient styling
-   - **Library (library.html)**: Browse saved quizzes organized by topics, start games directly from saved quizzes
-   - **Host (host.html)**: Quick Load JSON interface for immediate quiz hosting or saving to library
-   - **Creator (creator.html)**: Visual quiz builder for creating/editing quizzes, supports quicksave from host
+2. **Vanilla HTML/CSS/JS**: Standalone quiz game interface with **3 dedicated pages** served from `/public`:
+   - **Landing (index.html)**: 3 navigation buttons (Host, Join, Create) with colorful gradient styling
+   - **Host (host.html)**: Dual-mode interface with toggle buttons
+     - **Library Mode** (default): Browse saved quizzes organized by topics, create topics, start games from saved quizzes
+     - **Quick Load Mode**: Paste JSON for immediate quiz hosting or save to library
+   - **Creator (creator.html)**: Visual quiz builder for creating/editing quizzes, supports quicksave to library
    - **Player (player.html)**: Join games using 4-digit codes
 
 **Page Separation & User Flows**:
-- **Library Flow**: Browse topics → Select topic → View quizzes → Click "Start" → Redirects to Host with quiz loaded
-- **Host Flow**: Paste JSON → Either "Start Quiz" immediately OR "Save to Library" for later use
-- **Creator Flow**: Build quiz manually → Save to library OR Handle quicksave from Host's "Save to Library"
-- **Landing Flow**: Clear 4-button navigation for intuitive access to all features
+- **Host Flow - Library Mode**: Browse topics → Select topic → View quizzes → Click "Start" → Quiz loads immediately
+- **Host Flow - Quick Load Mode**: Paste JSON → Either "Start Quiz" immediately OR "Save to Library" for later use
+- **Creator Flow**: Build quiz manually → Save to library with topic selection
+- **Landing Flow**: Clear 3-button navigation for streamlined access to all features
 
-**Rationale**: The dual approach allows flexibility - the React infrastructure is available for potential future features requiring complex state management, while the vanilla implementation keeps the core quiz game lightweight and performant. The 4-page structure provides clear separation of concerns and intuitive user flows.
+**Rationale**: The dual approach allows flexibility - the React infrastructure is available for potential future features requiring complex state management, while the vanilla implementation keeps the core quiz game lightweight and performant. The consolidated 3-page structure with dual-mode host interface provides cleaner UX while maintaining all functionality.
 
 ### Backend Architecture
 
