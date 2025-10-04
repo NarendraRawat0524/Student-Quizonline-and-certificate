@@ -973,28 +973,57 @@ function confirmLoadQuiz() {
   }
 }
 
+// ============ SAVE TO LIBRARY ============
+
+async function saveQuizToLibrary() {
+  const textarea = document.getElementById('quiz-json');
+  const quizJSON = textarea.value.trim();
+  
+  if (!quizJSON) {
+    showNotification('Please paste quiz JSON first!', 'warning');
+    return;
+  }
+  
+  try {
+    const quizData = JSON.parse(quizJSON);
+    
+    if (!quizData.title || !quizData.questions || quizData.questions.length === 0) {
+      showNotification('Invalid quiz format! Must have title and questions.', 'error');
+      return;
+    }
+    
+    // Redirect to creator page with quiz data to choose topic and save
+    localStorage.setItem('quickLoadQuiz', quizJSON);
+    window.location.href = '/creator.html?quicksave=true';
+    
+  } catch (error) {
+    console.error('Invalid JSON:', error);
+    showNotification('Invalid JSON format! Please check your quiz code.', 'error');
+  }
+}
+
 // ============ INITIALIZATION ============
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Load topics and quizzes
-  loadTopics();
+  // Check for quiz from library (Start button clicked)
+  const startQuiz = localStorage.getItem('startQuiz');
+  if (startQuiz) {
+    try {
+      const quizData = JSON.parse(startQuiz);
+      socket.emit('load-quiz', quizData);
+      localStorage.removeItem('startQuiz');
+      showNotification(`Quiz "${quizData.title || 'Quiz'}" loaded from library!`, 'success');
+    } catch (error) {
+      console.error('Error loading quiz from library:', error);
+      localStorage.removeItem('startQuiz');
+    }
+  }
   
   // Check for pending quiz from creator
   const pendingQuiz = localStorage.getItem('pendingQuiz');
   if (pendingQuiz) {
     document.getElementById('quiz-json').value = pendingQuiz;
     localStorage.removeItem('pendingQuiz');
-    
-    // Show a notification
-    setTimeout(() => {
-      const notification = document.createElement('div');
-      notification.textContent = 'Quiz loaded from creator! Click "Load Quiz" to start.';
-      notification.style.cssText = 'position: fixed; top: 20px; right: 20px; background: var(--success-green); color: white; padding: 1rem 2rem; border-radius: 12px; font-weight: 700; z-index: 9999; box-shadow: 0 4px 12px rgba(0,0,0,0.2);';
-      document.body.appendChild(notification);
-      
-      setTimeout(() => {
-        notification.remove();
-      }, 4000);
-    }, 500);
+    showNotification('Quiz loaded from creator! Click "Start Quiz" to begin.', 'success');
   }
 });

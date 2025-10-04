@@ -10,51 +10,45 @@
 <body>
   <div id="setup-screen" class="screen">
     <div class="container">
-      <h1 class="title">Quiz Host</h1>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1 class="title" style="margin: 0;">🎮 Host a Quiz</h1>
+        <a href="/index.html" class="btn btn-secondary" style="text-decoration: none;" data-testid="button-back-home">← Back to Home</a>
+      </div>
       
-      <div class="card" style="background: linear-gradient(135deg, hsl(220, 85%, 95%), hsl(270, 70%, 95%)); border: 2px solid var(--action-blue);">
-        <h2 style="color: var(--action-blue); margin-bottom: 1rem;">Quick Guide</h2>
+      <div class="card" style="background: linear-gradient(135deg, hsl(220, 85%, 96%), hsl(270, 70%, 96%)); border: 2px solid hsl(220, 85%, 85%);">
+        <h2 style="color: var(--action-blue); margin-bottom: 1rem;">Quick Start Guide</h2>
         <ol style="color: var(--text-primary); line-height: 1.8; margin-left: 1.25rem;">
-          <li><strong>Create or Load a Quiz:</strong> Use the Quiz Library below to load saved quizzes, or paste JSON in "Quick Load" section</li>
-          <li><strong>Set Timer:</strong> Choose question duration (5-60 seconds) before loading the quiz</li>
-          <li><strong>Share Game Code:</strong> Once loaded, give the 4-digit code to students to join at /player.html</li>
-          <li><strong>Wait for Players:</strong> Players will appear in the waiting area</li>
-          <li><strong>Start Game:</strong> Click "Start Question" to begin the countdown timer</li>
-          <li><strong>Control Flow:</strong> Use "End Early" if all answered, "Show Results" to reveal correct answer, "Next Question" to continue</li>
+          <li><strong>Paste Quiz JSON:</strong> Use AI (ChatGPT/Gemini) to generate quiz JSON, or paste existing quiz code below</li>
+          <li><strong>Set Timer:</strong> Choose question duration (5-60 seconds)</li>
+          <li><strong>Start or Save:</strong> Click "Start Quiz" for immediate use, or "Save to Library" for later</li>
+          <li><strong>Share Game Code:</strong> Give the 4-digit code to students at /player.html</li>
+          <li><strong>Control the Game:</strong> Start questions, show results, and advance through the quiz</li>
         </ol>
       </div>
       
       <div class="card">
-        <h2>Timer Settings</h2>
+        <h2 style="color: var(--action-blue); display: flex; align-items: center; gap: 0.5rem;">
+          ⚙️ Timer Settings
+        </h2>
         <div class="timer-setting">
           <label for="timer-duration">Question Timer (seconds):</label>
           <input type="number" id="timer-duration" value="15" min="5" max="60" data-testid="input-timer-duration">
           <button onclick="setTimer()" class="btn btn-secondary" data-testid="button-set-timer">Set Timer</button>
         </div>
-        
-        <h2>Your Quiz Library</h2>
-        
-        <div style="text-align: center; margin-bottom: 1.5rem;">
-          <a href="/creator.html" class="btn btn-primary" style="display: inline-block; padding: 1rem 2rem; font-size: 1.1rem; text-decoration: none; background: linear-gradient(135deg, var(--playful-purple), var(--action-blue)); border: none; border-radius: 12px; color: white; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" data-testid="link-creator">
-            Create New Quiz →
-          </a>
-        </div>
-        
-        <div class="topic-management">
-          <div class="topic-create">
-            <input type="text" id="new-topic-name" placeholder="Enter topic name (e.g., Fractions, Grammar)" data-testid="input-topic-name">
-            <button onclick="createTopic()" class="btn btn-primary" data-testid="button-create-topic">+ Add Topic</button>
-          </div>
-          <div id="topics-list" class="topics-list" data-testid="list-topics">
-            <p class="empty-state">No topics yet. Create one to organize your quizzes!</p>
-          </div>
-        </div>
+      </div>
 
-        <h2>Quick Load (JSON)</h2>
+      <div class="card">
+        <h2 style="color: var(--action-blue); display: flex; align-items: center; gap: 0.5rem;">
+          ⚡ Quick Load Quiz (JSON)
+        </h2>
+        <p style="color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.6;">
+          Paste quiz JSON below. You can generate quizzes using AI tools or use the sample quiz generator.
+        </p>
         <textarea id="quiz-json" placeholder='Paste quiz JSON here or click "Generate Sample Quiz"' data-testid="input-quiz-json"></textarea>
         <div class="button-group">
           <button onclick="generateSampleQuiz()" class="btn btn-secondary" data-testid="button-generate-sample">Generate Sample Quiz</button>
-          <button onclick="loadQuiz()" class="btn btn-primary" data-testid="button-load-quiz">Load Quiz</button>
+          <button onclick="loadQuiz()" class="btn btn-primary" data-testid="button-load-quiz">▶ Start Quiz</button>
+          <button onclick="saveQuizToLibrary()" class="btn btn-primary" style="background: linear-gradient(135deg, var(--playful-purple), var(--action-blue));" data-testid="button-save-to-library">💾 Save to Library</button>
         </div>
       </div>
       
