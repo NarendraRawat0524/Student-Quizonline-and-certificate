@@ -293,8 +293,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (gameState.currentQuestion < gameState.quiz.questions.length) {
         io.to(`game-${gameCode}`).emit('next-question-ready', gameState.currentQuestion);
       } else {
+        // Calculate badges for each player
+        const playerArray = Object.values(gameState.players);
+        const totalQuestions = gameState.quiz.questions.length;
+        const maxScore = Math.max(...playerArray.map(p => p.score));
+        const maxStreakValue = Math.max(...playerArray.map(p => p.maxStreak || 0));
+        
+        // Add badges to each player
+        const playersWithBadges = { ...gameState.players };
+        for (const playerId in playersWithBadges) {
+          const player = playersWithBadges[playerId];
+          player.badges = [];
+          
+          // Perfect Score badge
+          if (player.correctAnswers === totalQuestions) {
+            player.badges.push({
+              icon: '💯',
+              title: 'Perfect Score',
+              description: 'Got all questions correct!'
+            });
+          }
+          
+          // Streak Master badge
+          if (player.maxStreak > 0 && player.maxStreak === maxStreakValue) {
+            player.badges.push({
+              icon: '🔥',
+              title: 'Streak Master',
+              description: `${player.maxStreak} question streak!`
+            });
+          }
+          
+          // Top Scorer badge (everyone gets it in 1-to-1!)
+          if (player.score === maxScore) {
+            player.badges.push({
+              icon: '👑',
+              title: 'Top Scorer',
+              description: `${player.score} points!`
+            });
+          }
+        }
+        
         io.to(`game-${gameCode}`).emit('quiz-finished', {
-          players: JSON.parse(JSON.stringify(gameState.players)),
+          players: JSON.parse(JSON.stringify(playersWithBadges)),
           questionStats: JSON.parse(JSON.stringify(gameState.questionStats)),
           quiz: gameState.quiz,
           totalPlayersJoined: gameState.totalPlayersJoined

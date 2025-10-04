@@ -518,6 +518,7 @@ async function generateCertificate(playerId) {
     return;
   }
   
+  const theme = document.getElementById('certificate-theme').value;
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({
     orientation: 'landscape',
@@ -530,94 +531,287 @@ async function generateCertificate(playerId) {
   const totalQuestions = currentQuiz.questions.length;
   const correctAnswers = player.correctAnswers || 0;
   const percentage = Math.round((correctAnswers / totalQuestions) * 100);
-  
-  // Background gradient (using rectangles)
-  doc.setFillColor(240, 248, 255); // Light blue
-  doc.rect(0, 0, pageWidth, pageHeight, 'F');
-  
-  // Decorative border
-  doc.setLineWidth(3);
-  doc.setDrawColor(59, 130, 246); // Action blue
-  doc.rect(10, 10, pageWidth - 20, pageHeight - 20, 'S');
-  
-  doc.setLineWidth(1);
-  doc.setDrawColor(168, 85, 247); // Purple
-  doc.rect(12, 12, pageWidth - 24, pageHeight - 24, 'S');
-  
-  // Stars decoration
-  doc.setFillColor(255, 215, 0); // Gold
-  [30, 60, 90, 230, 260].forEach(x => {
-    doc.circle(x, 20, 3, 'F');
-  });
-  
-  // Certificate title
-  doc.setFontSize(48);
-  doc.setTextColor(59, 130, 246);
-  doc.setFont('helvetica', 'bold');
-  doc.text('CERTIFICATE', pageWidth / 2, 40, { align: 'center' });
-  
-  doc.setFontSize(20);
-  doc.setTextColor(100, 100, 100);
-  doc.text('OF ACHIEVEMENT', pageWidth / 2, 52, { align: 'center' });
-  
-  // Award line
-  doc.setFontSize(16);
-  doc.setTextColor(80, 80, 80);
-  doc.text('This certificate is proudly presented to', pageWidth / 2, 75, { align: 'center' });
-  
-  // Student name (highlighted)
-  doc.setFontSize(36);
-  doc.setTextColor(168, 85, 247); // Purple
-  doc.setFont('helvetica', 'bold');
-  doc.text(player.name, pageWidth / 2, 95, { align: 'center' });
-  
-  // Achievement details
-  doc.setFontSize(18);
-  doc.setTextColor(80, 80, 80);
-  doc.setFont('helvetica', 'normal');
-  doc.text('for successfully completing', pageWidth / 2, 110, { align: 'center' });
-  
-  // Quiz title
-  doc.setFontSize(24);
-  doc.setTextColor(59, 130, 246);
-  doc.setFont('helvetica', 'bold');
   const quizTitle = currentQuiz ? currentQuiz.title : 'Quiz';
-  doc.text(quizTitle, pageWidth / 2, 125, { align: 'center' });
+  const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   
-  // Score box
-  doc.setFillColor(34, 197, 94); // Green
-  doc.roundedRect(pageWidth / 2 - 50, 135, 100, 25, 5, 5, 'F');
-  
-  doc.setFontSize(22);
-  doc.setTextColor(255, 255, 255);
-  doc.setFont('helvetica', 'bold');
-  doc.text(`${correctAnswers} out of ${totalQuestions} Correct!`, pageWidth / 2, 149, { align: 'center' });
-  
-  // Motivational message based on performance
-  let message = '';
-  if (percentage === 100) {
-    message = 'PERFECT SCORE! Outstanding achievement!';
-  } else if (percentage >= 80) {
-    message = 'Excellent work! Keep it up!';
-  } else if (percentage >= 60) {
-    message = 'Great effort! You are doing awesome!';
-  } else {
-    message = 'Good try! Keep practicing!';
+  // Generate certificate based on selected theme
+  if (theme === 'math-hero') {
+    generateMathHeroCertificate(doc, pageWidth, pageHeight, player, quizTitle, correctAnswers, totalQuestions, percentage, today);
+  } else if (theme === 'space-math') {
+    generateSpaceMathCertificate(doc, pageWidth, pageHeight, player, quizTitle, correctAnswers, totalQuestions, percentage, today);
+  } else if (theme === 'champion-gold') {
+    generateChampionGoldCertificate(doc, pageWidth, pageHeight, player, quizTitle, correctAnswers, totalQuestions, percentage, today);
   }
   
+  // Save PDF
+  const themeName = theme.replace('-', '_');
+  const fileName = `${player.name.replace(/[^a-z0-9]/gi, '_')}_${themeName}_Certificate.pdf`;
+  doc.save(fileName);
+}
+
+// Theme 1: Math Hero (Bright Blue & Yellow)
+function generateMathHeroCertificate(doc, pageWidth, pageHeight, player, quizTitle, correctAnswers, totalQuestions, percentage, today) {
+  // Background - bright blue
+  doc.setFillColor(30, 144, 255); // Bright blue
+  doc.rect(0, 0, pageWidth, pageHeight, 'F');
+  
+  // Yellow border
+  doc.setLineWidth(5);
+  doc.setDrawColor(255, 215, 0); // Gold yellow
+  doc.rect(8, 8, pageWidth - 16, pageHeight - 16, 'S');
+  
+  // Inner white area
+  doc.setFillColor(255, 255, 255);
+  doc.roundedRect(15, 15, pageWidth - 30, pageHeight - 30, 8, 8, 'F');
+  
+  // Math icons decoration (rulers, pencils, calculators)
+  doc.setFillColor(255, 215, 0);
+  doc.setFontSize(24);
+  doc.text('✏️', 25, 25);
+  doc.text('📐', 265, 25);
+  doc.text('🧮', 25, pageHeight - 20);
+  doc.text('📏', 265, pageHeight - 20);
+  doc.text('➕', 145, 25);
+  
+  // Trophy at top
+  doc.setFontSize(50);
+  doc.text('🏆', pageWidth / 2 - 10, 40);
+  
+  // Title
+  doc.setFontSize(42);
+  doc.setTextColor(30, 144, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.text('MATH HERO', pageWidth / 2, 65, { align: 'center' });
+  
   doc.setFontSize(18);
-  doc.setTextColor(168, 85, 247);
-  doc.text(message, pageWidth / 2, 170, { align: 'center' });
+  doc.setTextColor(255, 215, 0);
+  doc.text('★ Certificate of Achievement ★', pageWidth / 2, 77, { align: 'center' });
+  
+  // Student name - BIG and BOLD
+  doc.setFontSize(44);
+  doc.setTextColor(30, 144, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.text(player.name, pageWidth / 2, 105, { align: 'center' });
+  
+  // Achievement text
+  doc.setFontSize(16);
+  doc.setTextColor(80, 80, 80);
+  doc.setFont('helvetica', 'normal');
+  doc.text('has successfully completed', pageWidth / 2, 120, { align: 'center' });
+  
+  doc.setFontSize(22);
+  doc.setTextColor(30, 144, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.text(quizTitle, pageWidth / 2, 135, { align: 'center' });
+  
+  // Score badge
+  doc.setFillColor(255, 215, 0);
+  doc.circle(pageWidth / 2, 155, 20, 'F');
+  doc.setFillColor(30, 144, 255);
+  doc.circle(pageWidth / 2, 155, 17, 'F');
+  doc.setFontSize(28);
+  doc.setTextColor(255, 255, 255);
+  doc.text(`${percentage}%`, pageWidth / 2, 162, { align: 'center' });
+  
+  // Result text
+  doc.setFontSize(16);
+  doc.setTextColor(80, 80, 80);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`${correctAnswers} out of ${totalQuestions} questions correct!`, pageWidth / 2, 180, { align: 'center' });
+  
+  // Message
+  const message = percentage === 100 ? '🌟 PERFECT SCORE! You are amazing! 🌟' : 
+                  percentage >= 80 ? '⭐ Excellent work! Keep it up! ⭐' : 
+                  '✨ Great effort! You are doing awesome! ✨';
+  doc.setFontSize(14);
+  doc.setTextColor(255, 215, 0);
+  doc.setFont('helvetica', 'bold');
+  doc.text(message, pageWidth / 2, 195, { align: 'center' });
   
   // Date
-  doc.setFontSize(14);
+  doc.setFontSize(12);
   doc.setTextColor(120, 120, 120);
-  const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-  doc.text(`Completed on ${today}`, pageWidth / 2, 185, { align: 'center' });
+  doc.text(today, pageWidth / 2, pageHeight - 20, { align: 'center' });
+}
+
+// Theme 2: Space Math (Dark Blue & Neon Green)
+function generateSpaceMathCertificate(doc, pageWidth, pageHeight, player, quizTitle, correctAnswers, totalQuestions, percentage, today) {
+  // Space background - dark blue
+  doc.setFillColor(10, 25, 47); // Dark blue
+  doc.rect(0, 0, pageWidth, pageHeight, 'F');
   
-  // Save PDF
-  const fileName = `${player.name.replace(/[^a-z0-9]/gi, '_')}_${quizTitle.replace(/[^a-z0-9]/gi, '_')}_Certificate.pdf`;
-  doc.save(fileName);
+  // Neon green border
+  doc.setLineWidth(5);
+  doc.setDrawColor(57, 255, 20); // Neon green
+  doc.rect(8, 8, pageWidth - 16, pageHeight - 16, 'S');
+  
+  // Stars scattered around
+  doc.setFillColor(255, 255, 255);
+  [25, 45, 85, 120, 180, 220, 250, 270].forEach((x, i) => {
+    const y = 20 + (i % 3) * 60;
+    doc.circle(x, y, 1.5, 'F');
+  });
+  
+  // Cosmic trophy with planets
+  doc.setFontSize(55);
+  doc.text('🏆', pageWidth / 2 - 12, 45);
+  doc.setFontSize(20);
+  doc.text('🪐', pageWidth / 2 - 35, 35);
+  doc.text('🌟', pageWidth / 2 + 30, 30);
+  doc.text('🚀', pageWidth / 2 + 25, 55);
+  
+  // Title
+  doc.setFontSize(44);
+  doc.setTextColor(57, 255, 20);
+  doc.setFont('helvetica', 'bold');
+  doc.text('SPACE MATH', pageWidth / 2, 75, { align: 'center' });
+  
+  doc.setFontSize(16);
+  doc.setTextColor(255, 255, 255);
+  doc.text('★ Galactic Achievement Award ★', pageWidth / 2, 87, { align: 'center' });
+  
+  // Student name - BIG and BOLD in neon green
+  doc.setFontSize(46);
+  doc.setTextColor(57, 255, 20);
+  doc.setFont('helvetica', 'bold');
+  doc.text(player.name, pageWidth / 2, 115, { align: 'center' });
+  
+  // Achievement text
+  doc.setFontSize(15);
+  doc.setTextColor(200, 200, 200);
+  doc.setFont('helvetica', 'normal');
+  doc.text('has conquered the cosmic challenge', pageWidth / 2, 130, { align: 'center' });
+  
+  doc.setFontSize(22);
+  doc.setTextColor(57, 255, 20);
+  doc.setFont('helvetica', 'bold');
+  doc.text(quizTitle, pageWidth / 2, 145, { align: 'center' });
+  
+  // Score with rocket design
+  doc.setFillColor(57, 255, 20);
+  doc.circle(pageWidth / 2, 165, 22, 'F');
+  doc.setFillColor(10, 25, 47);
+  doc.circle(pageWidth / 2, 165, 19, 'F');
+  doc.setFontSize(30);
+  doc.setTextColor(57, 255, 20);
+  doc.text(`${percentage}%`, pageWidth / 2, 173, { align: 'center' });
+  
+  // Result
+  doc.setFontSize(15);
+  doc.setTextColor(200, 200, 200);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`${correctAnswers} of ${totalQuestions} missions completed!`, pageWidth / 2, 190, { align: 'center' });
+  
+  // Message
+  const message = percentage === 100 ? '💫 STELLAR PERFORMANCE! 💫' : 
+                  percentage >= 80 ? '🌟 Cosmic Excellence! 🌟' : 
+                  '✨ Amazing Space Explorer! ✨';
+  doc.setFontSize(14);
+  doc.setTextColor(57, 255, 20);
+  doc.setFont('helvetica', 'bold');
+  doc.text(message, pageWidth / 2, 203, { align: 'center' });
+  
+  // Date
+  doc.setFontSize(12);
+  doc.setTextColor(150, 150, 150);
+  doc.text(today, pageWidth / 2, pageHeight - 20, { align: 'center' });
+}
+
+// Theme 3: Champion Gold (Gold, Silver, Purple)
+function generateChampionGoldCertificate(doc, pageWidth, pageHeight, player, quizTitle, correctAnswers, totalQuestions, percentage, today) {
+  // Royal purple background
+  doc.setFillColor(106, 13, 173); // Royal purple
+  doc.rect(0, 0, pageWidth, pageHeight, 'F');
+  
+  // Gold border
+  doc.setLineWidth(6);
+  doc.setDrawColor(255, 215, 0); // Gold
+  doc.rect(7, 7, pageWidth - 14, pageHeight - 14, 'S');
+  
+  // Silver inner border
+  doc.setLineWidth(3);
+  doc.setDrawColor(192, 192, 192); // Silver
+  doc.rect(12, 12, pageWidth - 24, pageHeight - 24, 'S');
+  
+  // White certificate area
+  doc.setFillColor(255, 255, 255);
+  doc.roundedRect(18, 18, pageWidth - 36, pageHeight - 36, 10, 10, 'F');
+  
+  // Medals and ribbons decoration
+  doc.setFontSize(28);
+  doc.text('🥇', 30, 30);
+  doc.text('🎖️', 260, 30);
+  doc.text('🏅', 30, pageHeight - 22);
+  doc.text('👑', 260, pageHeight - 22);
+  
+  // BIG 3D Trophy
+  doc.setFontSize(60);
+  doc.text('🏆', pageWidth / 2 - 13, 50);
+  
+  // Sparkles around trophy
+  doc.setFontSize(20);
+  doc.text('✨', pageWidth / 2 - 35, 40);
+  doc.text('✨', pageWidth / 2 + 27, 40);
+  doc.text('✨', pageWidth / 2 - 35, 60);
+  doc.text('✨', pageWidth / 2 + 27, 60);
+  
+  // Title
+  doc.setFontSize(46);
+  doc.setTextColor(106, 13, 173);
+  doc.setFont('helvetica', 'bold');
+  doc.text('CHAMPION', pageWidth / 2, 78, { align: 'center' });
+  
+  doc.setFontSize(18);
+  doc.setTextColor(255, 215, 0);
+  doc.text('★ Certificate of Excellence ★', pageWidth / 2, 92, { align: 'center' });
+  
+  // Student name - HUGE and BOLD
+  doc.setFontSize(48);
+  doc.setTextColor(106, 13, 173);
+  doc.setFont('helvetica', 'bold');
+  doc.text(player.name, pageWidth / 2, 118, { align: 'center' });
+  
+  // Achievement text
+  doc.setFontSize(16);
+  doc.setTextColor(80, 80, 80);
+  doc.setFont('helvetica', 'normal');
+  doc.text('has achieved championship status by completing', pageWidth / 2, 133, { align: 'center' });
+  
+  doc.setFontSize(24);
+  doc.setTextColor(106, 13, 173);
+  doc.setFont('helvetica', 'bold');
+  doc.text(quizTitle, pageWidth / 2, 148, { align: 'center' });
+  
+  // Gold medal score
+  doc.setFillColor(255, 215, 0);
+  doc.circle(pageWidth / 2, 170, 24, 'F');
+  doc.setFillColor(192, 192, 192);
+  doc.circle(pageWidth / 2, 170, 21, 'F');
+  doc.setFillColor(255, 215, 0);
+  doc.circle(pageWidth / 2, 170, 18, 'F');
+  doc.setFontSize(32);
+  doc.setTextColor(106, 13, 173);
+  doc.text(`${percentage}%`, pageWidth / 2, 178, { align: 'center' });
+  
+  // Result
+  doc.setFontSize(16);
+  doc.setTextColor(80, 80, 80);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`${correctAnswers} out of ${totalQuestions} - Outstanding!`, pageWidth / 2, 200, { align: 'center' });
+  
+  // Message
+  const message = percentage === 100 ? '👑 LEGENDARY CHAMPION! 👑' : 
+                  percentage >= 80 ? '🥇 GOLD MEDAL WINNER! 🥇' : 
+                  '🌟 RISING STAR CHAMPION! 🌟';
+  doc.setFontSize(15);
+  doc.setTextColor(255, 215, 0);
+  doc.setFont('helvetica', 'bold');
+  doc.text(message, pageWidth / 2, 213, { align: 'center' });
+  
+  // Date
+  doc.setFontSize(12);
+  doc.setTextColor(120, 120, 120);
+  doc.text(today, pageWidth / 2, pageHeight - 20, { align: 'center' });
 }
 
 function downloadCSV() {

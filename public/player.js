@@ -87,9 +87,11 @@ socket.on('next-question-ready', (questionIndex) => {
   document.getElementById('waiting-screen').classList.remove('hidden');
 });
 
-socket.on('quiz-finished', (players) => {
-  const player = players[playerId];
-  showFinalScreen(player);
+socket.on('quiz-finished', (data) => {
+  const player = data.players[playerId];
+  if (player) {
+    showFinalScreen(player);
+  }
 });
 
 // ============ GAME FUNCTIONS ============
@@ -253,8 +255,90 @@ function showFinalScreen(player) {
   hideAllScreens();
   document.getElementById('final-screen').classList.remove('hidden');
   
+  // Update score and streak
   document.getElementById('final-score').textContent = player.score;
-  document.getElementById('final-streak').textContent = player.streak;
+  document.getElementById('final-streak').textContent = player.maxStreak || 0;
+  
+  // Show rank message
+  const rankText = document.getElementById('final-rank-text');
+  if (player.badges && player.badges.some(b => b.title === 'Top Scorer')) {
+    rankText.textContent = '🏆 Top Scorer! 🏆';
+  } else {
+    rankText.textContent = 'Great job!';
+  }
+  
+  // Display badges if any
+  if (player.badges && player.badges.length > 0) {
+    const badgesSection = document.getElementById('badges-section');
+    const badgesContainer = document.getElementById('player-badges-container');
+    badgesContainer.innerHTML = '';
+    
+    player.badges.forEach((badge, index) => {
+      const badgeCard = document.createElement('div');
+      badgeCard.style.cssText = `
+        padding: 1.5rem;
+        background: linear-gradient(135deg, ${getBadgeColor(badge.title)});
+        color: white;
+        border-radius: 16px;
+        text-align: center;
+        transform: scale(0);
+        animation: badgePop 0.5s ${index * 0.2}s forwards;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      `;
+      badgeCard.setAttribute('data-testid', `badge-${badge.title.toLowerCase().replace(' ', '-')}`);
+      
+      badgeCard.innerHTML = `
+        <div style="font-size: 3.5rem; margin-bottom: 0.5rem;">${badge.icon}</div>
+        <div style="font-size: 1.4rem; font-weight: 900; margin-bottom: 0.25rem;">${badge.title}</div>
+        <div style="font-size: 0.95rem; opacity: 0.9;">${badge.description}</div>
+      `;
+      
+      badgesContainer.appendChild(badgeCard);
+    });
+    
+    badgesSection.style.display = 'block';
+    
+    // Trigger confetti after a short delay
+    setTimeout(() => {
+      launchConfetti();
+      playSuccess();
+    }, 500);
+  }
+}
+
+function getBadgeColor(title) {
+  switch(title) {
+    case 'Perfect Score':
+      return '#FFD700, #FFA500';
+    case 'Streak Master':
+      return '#FF4500, #FF8C00';
+    case 'Top Scorer':
+      return '#9b59b6, #8e44ad';
+    default:
+      return 'var(--action-blue), var(--playful-purple)';
+  }
+}
+
+// Add badge pop animation to styles
+if (!document.getElementById('badge-animation-style')) {
+  const style = document.createElement('style');
+  style.id = 'badge-animation-style';
+  style.textContent = `
+    @keyframes badgePop {
+      0% {
+        transform: scale(0) rotate(-180deg);
+        opacity: 0;
+      }
+      50% {
+        transform: scale(1.1) rotate(10deg);
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+  `;
+  document.head.appendChild(style);
 }
 
 // ============ INITIALIZATION ============

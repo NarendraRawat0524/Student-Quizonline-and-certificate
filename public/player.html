@@ -78,11 +78,40 @@
 
   <div id="final-screen" class="screen hidden">
     <div class="container">
-      <h1 class="title">Quiz Complete!</h1>
-      <div class="card">
-        <h2>Your Final Score</h2>
-        <div class="final-score" id="final-score" data-testid="text-final-score">0</div>
-        <div class="final-streak">Final Streak: <span id="final-streak">0</span></div>
+      <h1 class="title" style="font-size: 3.5rem; margin-bottom: 1rem; color: var(--success-green);">
+        🎉 Awesome Job! 🎉
+      </h1>
+      <p style="text-align: center; font-size: 1.5rem; color: var(--text-secondary); margin-bottom: 2rem;">
+        Quiz Complete!
+      </p>
+      
+      <!-- Score Display -->
+      <div class="card" style="background: linear-gradient(135deg, var(--action-blue), var(--playful-purple)); color: white; text-align: center; margin-bottom: 2rem;">
+        <div style="font-size: 1.2rem; margin-bottom: 0.5rem; opacity: 0.9;">Your Final Score</div>
+        <div class="final-score" id="final-score" data-testid="text-final-score" style="font-size: 4rem; font-weight: 900; margin: 0.5rem 0;">0</div>
+        <div style="font-size: 1.1rem; opacity: 0.9;">
+          <span id="final-rank-text" data-testid="text-final-rank">Great job!</span>
+        </div>
+        <div style="font-size: 1rem; margin-top: 1rem; opacity: 0.85;">
+          Best Streak: <span id="final-streak" data-testid="text-final-streak" style="font-weight: 700;">0</span> 🔥
+        </div>
+      </div>
+      
+      <!-- Achievement Badges -->
+      <div id="badges-section" class="card" style="display: none;">
+        <h2 style="text-align: center; color: var(--action-blue); font-size: 2rem; margin-bottom: 1.5rem;">
+          🏆 Your Achievements 🏆
+        </h2>
+        <div id="player-badges-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;" data-testid="container-badges">
+          <!-- Badges will be inserted here -->
+        </div>
+      </div>
+      
+      <!-- Celebration Message -->
+      <div class="card" style="text-align: center; background: linear-gradient(135deg, hsl(145, 75%, 97%), hsl(220, 85%, 97%));">
+        <p style="font-size: 1.3rem; color: var(--text-primary); font-weight: 600; margin: 0;">
+          Keep up the amazing work! 🌟
+        </p>
       </div>
     </div>
   </div>

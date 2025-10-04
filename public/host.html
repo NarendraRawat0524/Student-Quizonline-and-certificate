@@ -174,7 +174,17 @@
       </div>
       
       <div class="card">
-        <h2>Final Scores & Certificates</h2>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h2 style="margin: 0;">Final Scores & Certificates</h2>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <label for="certificate-theme" style="font-weight: 600; color: var(--text-primary);">Certificate Theme:</label>
+            <select id="certificate-theme" data-testid="select-certificate-theme" class="theme-selector">
+              <option value="math-hero">🧮 Math Hero</option>
+              <option value="space-math">🚀 Space Math</option>
+              <option value="champion-gold">👑 Champion Gold</option>
+            </select>
+          </div>
+        </div>
         <table class="leaderboard">
           <thead>
             <tr>
@@ -189,9 +199,6 @@
           </tbody>
         </table>
         <div class="button-group" style="margin-top: 1.5rem;">
-          <button onclick="downloadCSV()" class="btn btn-secondary btn-large" data-testid="button-download-csv">
-            Download Results (CSV)
-          </button>
           <button onclick="location.reload()" class="btn btn-primary btn-large" data-testid="button-new-quiz">Start New Quiz</button>
         </div>
       </div>
