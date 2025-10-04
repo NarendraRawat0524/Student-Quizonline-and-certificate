@@ -26,9 +26,20 @@ Preferred communication style: Simple, everyday language.
 
 1. **React SPA (Vite + React)**: Modern single-page application setup using Vite as the build tool, React for the UI framework, and TanStack Query for data fetching. This includes shadcn/ui component library with Radix UI primitives and Tailwind CSS for styling. Located in `/client/src`.
 
-2. **Vanilla HTML/CSS/JS**: Standalone quiz game interface with three static pages (landing, host, player) served from `/public`. Uses Socket.IO for real-time communication without React overhead. This approach provides simpler, more direct control for the quiz game functionality.
+2. **Vanilla HTML/CSS/JS**: Standalone quiz game interface with **four dedicated pages** served from `/public`:
+   - **Landing (index.html)**: 4 navigation buttons (Library, Host, Join, Create) with colorful gradient styling
+   - **Library (library.html)**: Browse saved quizzes organized by topics, start games directly from saved quizzes
+   - **Host (host.html)**: Quick Load JSON interface for immediate quiz hosting or saving to library
+   - **Creator (creator.html)**: Visual quiz builder for creating/editing quizzes, supports quicksave from host
+   - **Player (player.html)**: Join games using 4-digit codes
 
-**Rationale**: The dual approach allows flexibility - the React infrastructure is available for potential future features requiring complex state management, while the vanilla implementation keeps the core quiz game lightweight and performant.
+**Page Separation & User Flows**:
+- **Library Flow**: Browse topics → Select topic → View quizzes → Click "Start" → Redirects to Host with quiz loaded
+- **Host Flow**: Paste JSON → Either "Start Quiz" immediately OR "Save to Library" for later use
+- **Creator Flow**: Build quiz manually → Save to library OR Handle quicksave from Host's "Save to Library"
+- **Landing Flow**: Clear 4-button navigation for intuitive access to all features
+
+**Rationale**: The dual approach allows flexibility - the React infrastructure is available for potential future features requiring complex state management, while the vanilla implementation keeps the core quiz game lightweight and performant. The 4-page structure provides clear separation of concerns and intuitive user flows.
 
 ### Backend Architecture
 
