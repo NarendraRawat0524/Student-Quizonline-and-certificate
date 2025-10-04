@@ -357,7 +357,7 @@ function updatePlayersList(players) {
   list.innerHTML = '';
   Object.values(players).forEach(player => {
     const div = document.createElement('div');
-    div.textContent = player.name;
+    div.textContent = `👤 ${player.name}`;
     list.appendChild(div);
   });
 }
@@ -373,9 +373,9 @@ function updateLeaderboard(players) {
     
     let statusHtml = '-';
     if (player.lastAnswer === 'correct') {
-      statusHtml = '<span class="answer-status correct">Correct</span>';
+      statusHtml = '<span class="answer-status correct">✓ Correct</span>';
     } else if (player.lastAnswer === 'incorrect') {
-      statusHtml = '<span class="answer-status incorrect">Wrong</span>';
+      statusHtml = '<span class="answer-status incorrect">✗ Wrong</span>';
     }
     
     tr.innerHTML = `
@@ -440,7 +440,7 @@ function displayBadges(players, quiz) {
   const perfectPlayers = playerArray.filter(p => p.correctAnswers === totalQuestions);
   if (perfectPlayers.length > 0) {
     badges.push({
-      icon: '',
+      icon: '💯',
       title: 'Perfect Score',
       description: 'Got all questions correct!',
       winners: perfectPlayers.map(p => p.name),
@@ -453,7 +453,7 @@ function displayBadges(players, quiz) {
   if (maxStreakValue > 0) {
     const streakMasters = playerArray.filter(p => p.maxStreak === maxStreakValue);
     badges.push({
-      icon: '',
+      icon: '🔥',
       title: 'Streak Master',
       description: `${maxStreakValue} question streak!`,
       winners: streakMasters.map(p => p.name),
@@ -465,7 +465,7 @@ function displayBadges(players, quiz) {
   const maxScore = Math.max(...playerArray.map(p => p.score));
   const topScorers = playerArray.filter(p => p.score === maxScore);
   badges.push({
-    icon: '',
+    icon: '👑',
     title: 'Top Scorer',
     description: `${maxScore} points!`,
     winners: topScorers.map(p => p.name),
@@ -940,7 +940,7 @@ function showQuizPreview(quizData) {
     q.answers.forEach((answer, i) => {
       const answerDiv = document.createElement('div');
       answerDiv.className = `preview-answer ${i === q.correctAnswer ? 'correct' : ''}`;
-      answerDiv.textContent = `${answer} ${i === q.correctAnswer ? '(Correct)' : ''}`;
+      answerDiv.textContent = `${answer} ${i === q.correctAnswer ? '✓' : ''}`;
       answersDiv.appendChild(answerDiv);
     });
     
