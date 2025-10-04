@@ -631,6 +631,7 @@ function viewTopicQuizzes(topicId) {
           <span class="quiz-title">${quiz.title}</span>
           <div class="quiz-actions">
             <button onclick="loadSavedQuiz('${quiz.id}')" class="btn btn-primary" data-testid="button-load-quiz-${quiz.id}">Load</button>
+            <button onclick="editQuiz('${quiz.id}')" class="btn btn-secondary" style="padding: 0.5rem 0.75rem;" data-testid="button-edit-quiz-${quiz.id}">✏️ Edit</button>
             <button onclick="deleteQuiz('${quiz.id}')" class="btn btn-secondary" style="padding: 0.5rem 0.75rem;" data-testid="button-delete-quiz-${quiz.id}">🗑️</button>
           </div>
         </div>
@@ -715,6 +716,11 @@ async function deleteTopic(topicId) {
     button.disabled = false;
     button.textContent = originalText;
   }
+}
+
+function editQuiz(quizId) {
+  // Navigate to creator page with quiz ID for editing
+  window.location.href = `/creator.html?edit=${quizId}`;
 }
 
 async function deleteQuiz(quizId) {

@@ -1,12 +1,89 @@
 // Quiz Creator Logic
 
 let questionCount = 0;
+let editMode = false;
+let editingQuizId = null;
 
 // Initialize with one blank question
 document.addEventListener('DOMContentLoaded', () => {
-  addQuestion();
+  // Check if we're in edit mode
+  const urlParams = new URLSearchParams(window.location.search);
+  const quizId = urlParams.get('edit');
+  
+  if (quizId) {
+    editMode = true;
+    editingQuizId = quizId;
+    loadQuizForEditing(quizId);
+  } else {
+    addQuestion();
+  }
+  
   loadTopics();
+  
+  // Update page title if in edit mode
+  if (editMode) {
+    document.title = 'Edit Quiz';
+    const pageTitle = document.querySelector('h1');
+    if (pageTitle) {
+      pageTitle.textContent = '✏️ Edit Quiz';
+    }
+  }
 });
+
+async function loadQuizForEditing(quizId) {
+  try {
+    const response = await fetch(`/api/quizzes/${quizId}`);
+    if (!response.ok) {
+      throw new Error('Failed to load quiz');
+    }
+    
+    const quiz = await response.json();
+    
+    // Set quiz title and topic
+    document.getElementById('quiz-title').value = quiz.title;
+    document.getElementById('topic-select').value = quiz.topicId;
+    
+    // Clear container
+    document.getElementById('questions-container').innerHTML = '';
+    questionCount = 0;
+    
+    // Load questions
+    const quizData = quiz.questions;
+    if (quizData && quizData.questions && Array.isArray(quizData.questions)) {
+      quizData.questions.forEach((q, index) => {
+        addQuestion();
+        const questionCard = document.querySelector(`.question-card:nth-child(${index + 1})`);
+        
+        // Set question text
+        questionCard.querySelector('.question-input').value = q.question;
+        
+        // Set answers
+        const answerInputs = questionCard.querySelectorAll('.answer-input');
+        q.answers.forEach((answer, ansIndex) => {
+          if (answerInputs[ansIndex]) {
+            answerInputs[ansIndex].value = answer;
+          }
+        });
+        
+        // Set correct answer
+        const correctRadio = questionCard.querySelector(`input[type="radio"][value="${q.correctAnswer}"]`);
+        if (correctRadio) {
+          correctRadio.checked = true;
+        }
+      });
+    }
+    
+    // Update save button text
+    const saveButton = document.querySelector('[data-testid="button-save-library"]');
+    if (saveButton) {
+      saveButton.textContent = '💾 Update Quiz';
+    }
+  } catch (error) {
+    console.error('Error loading quiz for editing:', error);
+    alert('Failed to load quiz for editing. Redirecting to creator...');
+    window.location.href = '/creator.html';
+  }
+}
 
 function addQuestion() {
   questionCount++;
@@ -295,8 +372,11 @@ async function saveToLibrary() {
   };
   
   try {
-    const response = await fetch('/api/quizzes', {
-      method: 'POST',
+    const url = editMode ? `/api/quizzes/${editingQuizId}` : '/api/quizzes';
+    const method = editMode ? 'PUT' : 'POST';
+    
+    const response = await fetch(url, {
+      method: method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         title: title,
@@ -306,21 +386,27 @@ async function saveToLibrary() {
     });
     
     if (response.ok) {
-      alert('✅ Quiz saved to library!');
-      // Optionally clear the form
-      document.getElementById('quiz-title').value = '';
-      document.getElementById('topic-select').value = '';
-      // Clear questions
-      document.getElementById('questions-container').innerHTML = '';
-      questionCount = 0;
-      addQuestion();
+      if (editMode) {
+        alert('✅ Quiz updated successfully!');
+        // Redirect back to host page
+        window.location.href = '/host.html';
+      } else {
+        alert('✅ Quiz saved to library!');
+        // Optionally clear the form
+        document.getElementById('quiz-title').value = '';
+        document.getElementById('topic-select').value = '';
+        // Clear questions
+        document.getElementById('questions-container').innerHTML = '';
+        questionCount = 0;
+        addQuestion();
+      }
     } else {
       const error = await response.json();
-      alert(error.error || 'Failed to save quiz');
+      alert(error.error || `Failed to ${editMode ? 'update' : 'save'} quiz`);
     }
   } catch (error) {
-    console.error('Error saving quiz:', error);
-    alert('Failed to save quiz');
+    console.error(`Error ${editMode ? 'updating' : 'saving'} quiz:`, error);
+    alert(`Failed to ${editMode ? 'update' : 'save'} quiz`);
   }
 }
 
