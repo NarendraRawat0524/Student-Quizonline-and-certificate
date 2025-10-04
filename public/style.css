@@ -47,7 +47,7 @@
 
 body {
   font-family: 'Nunito', 'Poppins', sans-serif;
-  background: linear-gradient(135deg, var(--bg-light) 0%, hsl(220, 30%, 95%) 100%);
+  background: linear-gradient(135deg, hsl(210, 20%, 99%) 0%, hsl(220, 25%, 97%) 100%);
   color: var(--text-primary);
   min-height: 100vh;
 }
@@ -78,15 +78,17 @@ body {
 .card {
   background: var(--card-surface);
   padding: 2rem;
-  border-radius: 24px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
   margin-bottom: 1.5rem;
+  border: 1px solid hsl(220, 20%, 92%);
 }
 
 .card h2 {
   color: var(--action-blue);
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
   font-weight: 800;
+  font-size: 1.5rem;
 }
 
 /* Topic Management */
@@ -116,10 +118,16 @@ body {
 }
 
 .topic-card {
-  background: linear-gradient(135deg, hsl(220, 85%, 95%), hsl(270, 70%, 95%));
-  padding: 1.25rem;
+  background: linear-gradient(135deg, hsl(220, 85%, 97%), hsl(270, 70%, 97%));
+  padding: 1.5rem;
   border-radius: 16px;
-  border: 2px solid var(--action-blue);
+  border: 2px solid hsl(220, 85%, 85%);
+  transition: all 0.2s;
+}
+
+.topic-card:hover {
+  border-color: var(--action-blue);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
 }
 
 .topic-header {
@@ -151,19 +159,19 @@ body {
 
 .quiz-item {
   background: white;
-  padding: 0.75rem;
-  border-radius: 8px;
+  padding: 1rem;
+  border-radius: 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   transition: all 0.2s;
-  border: 2px solid hsl(220, 85%, 90%);
+  border: 2px solid hsl(220, 20%, 92%);
 }
 
 .quiz-item:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-  border-color: var(--action-blue);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  border-color: hsl(220, 85%, 75%);
 }
 
 .quiz-title {
