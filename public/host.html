@@ -15,17 +15,23 @@
         <a href="/index.html" class="btn btn-secondary" style="text-decoration: none;" data-testid="button-back-home">← Back to Home</a>
       </div>
       
-      <div class="card" style="background: linear-gradient(135deg, hsl(220, 85%, 96%), hsl(270, 70%, 96%)); border: 2px solid hsl(220, 85%, 85%);">
-        <h2 style="color: var(--action-blue); margin-bottom: 1rem;">Quick Start Guide</h2>
-        <ol style="color: var(--text-primary); line-height: 1.8; margin-left: 1.25rem;">
-          <li><strong>Paste Quiz JSON:</strong> Use AI (ChatGPT/Gemini) to generate quiz JSON, or paste existing quiz code below</li>
-          <li><strong>Set Timer:</strong> Choose question duration (5-60 seconds)</li>
-          <li><strong>Start or Save:</strong> Click "Start Quiz" for immediate use, or "Save to Library" for later</li>
-          <li><strong>Share Game Code:</strong> Give the 4-digit code to students at /player.html</li>
-          <li><strong>Control the Game:</strong> Start questions, show results, and advance through the quiz</li>
-        </ol>
+      <!-- Mode Toggle Buttons -->
+      <div class="card" style="padding: 1.5rem;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <button onclick="switchMode('library')" id="btn-mode-library" class="mode-toggle-btn active" data-testid="button-mode-library">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📚</div>
+            <div style="font-weight: 800; font-size: 1.1rem;">Host from Library</div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">Browse saved quizzes</div>
+          </button>
+          <button onclick="switchMode('quickload')" id="btn-mode-quickload" class="mode-toggle-btn" data-testid="button-mode-quickload">
+            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">⚡</div>
+            <div style="font-weight: 800; font-size: 1.1rem;">Quick Load</div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.25rem;">Paste JSON directly</div>
+          </button>
+        </div>
       </div>
-      
+
+      <!-- Timer Settings (shared) -->
       <div class="card">
         <h2 style="color: var(--action-blue); display: flex; align-items: center; gap: 0.5rem;">
           ⚙️ Timer Settings
@@ -37,18 +43,43 @@
         </div>
       </div>
 
-      <div class="card">
-        <h2 style="color: var(--action-blue); display: flex; align-items: center; gap: 0.5rem;">
-          ⚡ Quick Load Quiz (JSON)
-        </h2>
-        <p style="color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.6;">
-          Paste quiz JSON below. You can generate quizzes using AI tools or use the sample quiz generator.
-        </p>
-        <textarea id="quiz-json" placeholder='Paste quiz JSON here or click "Generate Sample Quiz"' data-testid="input-quiz-json"></textarea>
-        <div class="button-group">
-          <button onclick="generateSampleQuiz()" class="btn btn-secondary" data-testid="button-generate-sample">Generate Sample Quiz</button>
-          <button onclick="loadQuiz()" class="btn btn-primary" data-testid="button-load-quiz">▶ Start Quiz</button>
-          <button onclick="saveQuizToLibrary()" class="btn btn-primary" style="background: linear-gradient(135deg, var(--playful-purple), var(--action-blue));" data-testid="button-save-to-library">💾 Save to Library</button>
+      <!-- LIBRARY MODE -->
+      <div id="library-mode" class="mode-content">
+        <div class="card">
+          <h2 style="color: var(--action-blue); display: flex; align-items: center; gap: 0.5rem;">
+            📚 Your Quiz Library
+          </h2>
+          <p style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6;">
+            Browse your saved quizzes organized by topics. Click <strong>Start</strong> to begin hosting a quiz session.
+          </p>
+          
+          <div class="topic-management">
+            <div class="topic-create">
+              <input type="text" id="new-topic-name" placeholder="Create new topic (e.g., Fractions, Grammar)" data-testid="input-topic-name">
+              <button onclick="createTopic()" class="btn btn-primary" data-testid="button-create-topic">+ Add Topic</button>
+            </div>
+            <div id="topics-list" class="topics-list" data-testid="list-topics">
+              <p class="empty-state">Loading quiz library...</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK LOAD MODE -->
+      <div id="quickload-mode" class="mode-content hidden">
+        <div class="card">
+          <h2 style="color: var(--action-blue); display: flex; align-items: center; gap: 0.5rem;">
+            ⚡ Quick Load Quiz (JSON)
+          </h2>
+          <p style="color: var(--text-secondary); margin-bottom: 1rem; line-height: 1.6;">
+            Paste quiz JSON below. You can generate quizzes using AI tools or use the sample quiz generator.
+          </p>
+          <textarea id="quiz-json" placeholder='Paste quiz JSON here or click "Generate Sample Quiz"' data-testid="input-quiz-json"></textarea>
+          <div class="button-group">
+            <button onclick="generateSampleQuiz()" class="btn btn-secondary" data-testid="button-generate-sample">Generate Sample Quiz</button>
+            <button onclick="loadQuiz()" class="btn btn-primary" data-testid="button-load-quiz">▶ Start Quiz</button>
+            <button onclick="saveQuizToLibrary()" class="btn btn-primary" style="background: linear-gradient(135deg, var(--playful-purple), var(--action-blue));" data-testid="button-save-to-library">💾 Save to Library</button>
+          </div>
         </div>
       </div>
       

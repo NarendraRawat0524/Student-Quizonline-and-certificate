@@ -842,6 +842,35 @@ textarea {
   border-radius: 8px;
 }
 
+/* Mode Toggle Buttons */
+.mode-toggle-btn {
+  background: white;
+  border: 3px solid hsl(220, 20%, 90%);
+  border-radius: 16px;
+  padding: 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: 'Nunito', sans-serif;
+  color: var(--text-primary);
+}
+
+.mode-toggle-btn:hover {
+  border-color: hsl(220, 85%, 75%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+
+.mode-toggle-btn.active {
+  background: linear-gradient(135deg, hsl(220, 85%, 97%), hsl(270, 70%, 97%));
+  border-color: var(--action-blue);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+}
+
+.mode-content {
+  display: block;
+}
+
 /* Confetti Canvas */
 #confetti-canvas {
   position: fixed;

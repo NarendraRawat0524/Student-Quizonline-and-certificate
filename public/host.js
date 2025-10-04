@@ -658,17 +658,66 @@ function downloadCSV() {
   window.URL.revokeObjectURL(url);
 }
 
-// ============ TOPIC MANAGEMENT ============
+// ============ SAVE TO LIBRARY ============
+
+async function saveQuizToLibrary() {
+  const textarea = document.getElementById('quiz-json');
+  const quizJSON = textarea.value.trim();
+  
+  if (!quizJSON) {
+    showNotification('Please paste quiz JSON first!', 'warning');
+    return;
+  }
+  
+  try {
+    const quizData = JSON.parse(quizJSON);
+    
+    if (!quizData.title || !quizData.questions || quizData.questions.length === 0) {
+      showNotification('Invalid quiz format! Must have title and questions.', 'error');
+      return;
+    }
+    
+    // Redirect to creator page with quiz data to choose topic and save
+    localStorage.setItem('quickLoadQuiz', quizJSON);
+    window.location.href = '/creator.html?quicksave=true';
+    
+  } catch (error) {
+    console.error('Invalid JSON:', error);
+    showNotification('Invalid JSON format! Please check your quiz code.', 'error');
+  }
+}
+
+// ============ MODE SWITCHING ============
+
+function switchMode(mode) {
+  const libraryMode = document.getElementById('library-mode');
+  const quickloadMode = document.getElementById('quickload-mode');
+  const btnLibrary = document.getElementById('btn-mode-library');
+  const btnQuickload = document.getElementById('btn-mode-quickload');
+  
+  if (mode === 'library') {
+    libraryMode.classList.remove('hidden');
+    quickloadMode.classList.add('hidden');
+    btnLibrary.classList.add('active');
+    btnQuickload.classList.remove('active');
+  } else {
+    libraryMode.classList.add('hidden');
+    quickloadMode.classList.remove('hidden');
+    btnLibrary.classList.remove('active');
+    btnQuickload.classList.add('active');
+  }
+}
+
+// ============ LIBRARY FUNCTIONS ============
 
 let topics = [];
 let quizzes = [];
-let currentView = 'topics'; // 'topics' or 'quizzes'
+let currentView = 'topics';
 let selectedTopic = null;
 
 async function loadTopics() {
   const container = document.getElementById('topics-list');
   
-  // Show loading state
   container.innerHTML = '<p class="empty-state">Loading quiz library...</p>';
   
   try {
@@ -744,13 +793,13 @@ function viewTopicQuizzes(topicId) {
     </div>
     
     ${topicQuizzes.length === 0 ? 
-      '<p class="empty-state">No quizzes in this topic yet. Create one in the Quiz Creator!</p>' :
+      '<p class="empty-state">No quizzes in this topic yet. <a href="/creator.html" style="color: var(--action-blue); font-weight: 700;">Create one now!</a></p>' :
       '<div class="quizzes-grid">' +
       topicQuizzes.map(quiz => `
         <div class="quiz-item" data-testid="quiz-${quiz.id}">
           <span class="quiz-title">${quiz.title}</span>
           <div class="quiz-actions">
-            <button onclick="loadSavedQuiz('${quiz.id}')" class="btn btn-primary" data-testid="button-load-quiz-${quiz.id}">Load</button>
+            <button onclick="loadSavedQuiz('${quiz.id}')" class="btn btn-primary" data-testid="button-start-quiz-${quiz.id}">▶ Start</button>
             <button onclick="editQuiz('${quiz.id}')" class="btn btn-secondary" style="padding: 0.5rem 0.75rem;" data-testid="button-edit-quiz-${quiz.id}">Edit</button>
             <button onclick="deleteQuiz('${quiz.id}')" class="btn btn-secondary" style="padding: 0.5rem 0.75rem;" data-testid="button-delete-quiz-${quiz.id}">Delete</button>
           </div>
@@ -839,7 +888,6 @@ async function deleteTopic(topicId) {
 }
 
 function editQuiz(quizId) {
-  // Navigate to creator page with quiz ID for editing
   window.location.href = `/creator.html?edit=${quizId}`;
 }
 
@@ -851,7 +899,7 @@ async function deleteQuiz(quizId) {
   const button = document.querySelector(`[data-testid="button-delete-quiz-${quizId}"]`);
   const originalText = button.textContent;
   button.disabled = true;
-  button.textContent = 'Loading...';
+  button.textContent = 'Deleting...';
   
   try {
     const response = await fetch(`/api/quizzes/${quizId}`, {
@@ -860,7 +908,6 @@ async function deleteQuiz(quizId) {
     
     if (response.ok) {
       await loadTopics();
-      // Stay in the quizzes view if we were there
       if (currentView === 'quizzes' && selectedTopic) {
         viewTopicQuizzes(selectedTopic.id);
       }
@@ -878,10 +925,8 @@ async function deleteQuiz(quizId) {
   }
 }
 
-let pendingQuizData = null;
-
 async function loadSavedQuiz(quizId) {
-  const button = document.querySelector(`[data-testid="button-load-quiz-${quizId}"]`);
+  const button = document.querySelector(`[data-testid="button-start-quiz-${quizId}"]`);
   const originalText = button.textContent;
   button.disabled = true;
   button.textContent = 'Loading...';
@@ -895,9 +940,10 @@ async function loadSavedQuiz(quizId) {
     
     const quiz = await response.json();
     
-    // Show preview modal with full quiz object
-    showQuizPreview(quiz.questions);
-    pendingQuizData = quiz.questions;
+    // FIX: Save the full quiz.questions object (which contains title and questions)
+    const quizData = quiz.questions;
+    socket.emit('load-quiz', quizData);
+    showNotification(`Quiz "${quizData.title || 'Quiz'}" loaded successfully!`, 'success');
     
     button.disabled = false;
     button.textContent = originalText;
@@ -909,119 +955,17 @@ async function loadSavedQuiz(quizId) {
   }
 }
 
-function showQuizPreview(quizData) {
-  const modal = document.getElementById('quiz-preview-modal');
-  const title = document.getElementById('preview-title');
-  const count = document.getElementById('preview-count');
-  const questionsContainer = document.getElementById('preview-questions');
-  
-  title.textContent = quizData.title || 'Quiz Preview';
-  count.textContent = quizData.questions?.length || 0;
-  
-  questionsContainer.innerHTML = '';
-  
-  // Show first 3 questions
-  const questionsToShow = (quizData.questions || []).slice(0, 3);
-  questionsToShow.forEach((q, index) => {
-    const questionDiv = document.createElement('div');
-    questionDiv.className = 'preview-question';
-    
-    // Create question title safely using textContent
-    const questionTitle = document.createElement('div');
-    questionTitle.className = 'preview-question-title';
-    questionTitle.textContent = `Question ${index + 1}: ${q.question}`;
-    questionDiv.appendChild(questionTitle);
-    
-    // Create answers container
-    const answersDiv = document.createElement('div');
-    answersDiv.className = 'preview-answers';
-    
-    // Create each answer safely
-    q.answers.forEach((answer, i) => {
-      const answerDiv = document.createElement('div');
-      answerDiv.className = `preview-answer ${i === q.correctAnswer ? 'correct' : ''}`;
-      answerDiv.textContent = `${answer} ${i === q.correctAnswer ? '✓' : ''}`;
-      answersDiv.appendChild(answerDiv);
-    });
-    
-    questionDiv.appendChild(answersDiv);
-    questionsContainer.appendChild(questionDiv);
-  });
-  
-  if (quizData.questions?.length > 3) {
-    const moreDiv = document.createElement('div');
-    moreDiv.style.cssText = 'text-align: center; color: var(--text-secondary); font-style: italic; margin-top: 1rem;';
-    moreDiv.textContent = `+ ${quizData.questions.length - 3} more questions...`;
-    questionsContainer.appendChild(moreDiv);
-  }
-  
-  modal.classList.remove('hidden');
-}
-
-function closePreviewModal() {
-  const modal = document.getElementById('quiz-preview-modal');
-  modal.classList.add('hidden');
-  pendingQuizData = null;
-}
-
-function confirmLoadQuiz() {
-  if (pendingQuizData) {
-    socket.emit('load-quiz', pendingQuizData);
-    const title = pendingQuizData.title || 'Quiz';
-    showNotification(`Quiz "${title}" loaded!`, 'success');
-    closePreviewModal();
-  }
-}
-
-// ============ SAVE TO LIBRARY ============
-
-async function saveQuizToLibrary() {
-  const textarea = document.getElementById('quiz-json');
-  const quizJSON = textarea.value.trim();
-  
-  if (!quizJSON) {
-    showNotification('Please paste quiz JSON first!', 'warning');
-    return;
-  }
-  
-  try {
-    const quizData = JSON.parse(quizJSON);
-    
-    if (!quizData.title || !quizData.questions || quizData.questions.length === 0) {
-      showNotification('Invalid quiz format! Must have title and questions.', 'error');
-      return;
-    }
-    
-    // Redirect to creator page with quiz data to choose topic and save
-    localStorage.setItem('quickLoadQuiz', quizJSON);
-    window.location.href = '/creator.html?quicksave=true';
-    
-  } catch (error) {
-    console.error('Invalid JSON:', error);
-    showNotification('Invalid JSON format! Please check your quiz code.', 'error');
-  }
-}
-
 // ============ INITIALIZATION ============
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Check for quiz from library (Start button clicked)
-  const startQuiz = localStorage.getItem('startQuiz');
-  if (startQuiz) {
-    try {
-      const quizData = JSON.parse(startQuiz);
-      socket.emit('load-quiz', quizData);
-      localStorage.removeItem('startQuiz');
-      showNotification(`Quiz "${quizData.title || 'Quiz'}" loaded from library!`, 'success');
-    } catch (error) {
-      console.error('Error loading quiz from library:', error);
-      localStorage.removeItem('startQuiz');
-    }
-  }
+  // Load library data
+  loadTopics();
   
   // Check for pending quiz from creator
   const pendingQuiz = localStorage.getItem('pendingQuiz');
   if (pendingQuiz) {
+    // Switch to quick load mode
+    switchMode('quickload');
     document.getElementById('quiz-json').value = pendingQuiz;
     localStorage.removeItem('pendingQuiz');
     showNotification('Quiz loaded from creator! Click "Start Quiz" to begin.', 'success');
