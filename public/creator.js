@@ -6,14 +6,17 @@ let editingQuizId = null;
 
 // Initialize with one blank question
 document.addEventListener('DOMContentLoaded', () => {
-  // Check if we're in edit mode
+  // Check if we're in edit mode or quicksave mode
   const urlParams = new URLSearchParams(window.location.search);
   const quizId = urlParams.get('edit');
+  const quicksave = urlParams.get('quicksave');
   
   if (quizId) {
     editMode = true;
     editingQuizId = quizId;
     loadQuizForEditing(quizId);
+  } else if (quicksave === 'true') {
+    loadQuickSaveQuiz();
   } else {
     addQuestion();
   }
@@ -26,6 +29,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const pageTitle = document.querySelector('h1');
     if (pageTitle) {
       pageTitle.textContent = 'Edit Quiz';
+    }
+  } else if (quicksave === 'true') {
+    document.title = 'Save Quiz to Library';
+    const pageTitle = document.querySelector('h1');
+    if (pageTitle) {
+      pageTitle.textContent = '💾 Save Quiz to Library';
     }
   }
 });
@@ -81,6 +90,67 @@ async function loadQuizForEditing(quizId) {
   } catch (error) {
     console.error('Error loading quiz for editing:', error);
     alert('Failed to load quiz for editing. Redirecting to creator...');
+    window.location.href = '/creator.html';
+  }
+}
+
+function loadQuickSaveQuiz() {
+  try {
+    const quickLoadQuiz = localStorage.getItem('quickLoadQuiz');
+    if (!quickLoadQuiz) {
+      alert('No quiz found to save. Redirecting to creator...');
+      window.location.href = '/creator.html';
+      return;
+    }
+    
+    const quizData = JSON.parse(quickLoadQuiz);
+    localStorage.removeItem('quickLoadQuiz');
+    
+    // Set quiz title
+    document.getElementById('quiz-title').value = quizData.title || '';
+    
+    // Clear container
+    document.getElementById('questions-container').innerHTML = '';
+    questionCount = 0;
+    
+    // Load questions
+    if (quizData.questions && Array.isArray(quizData.questions)) {
+      quizData.questions.forEach((q, index) => {
+        addQuestion();
+        const questionCard = document.querySelector(`.question-card:nth-child(${index + 1})`);
+        
+        // Set question text
+        questionCard.querySelector('.question-input').value = q.question;
+        
+        // Set answers
+        const answerInputs = questionCard.querySelectorAll('.answer-input');
+        q.answers.forEach((answer, ansIndex) => {
+          if (answerInputs[ansIndex]) {
+            answerInputs[ansIndex].value = answer;
+          }
+        });
+        
+        // Set correct answer
+        const correctRadio = questionCard.querySelector(`input[type="radio"][value="${q.correctAnswer}"]`);
+        if (correctRadio) {
+          correctRadio.checked = true;
+        }
+      });
+    }
+    
+    // Show notification
+    setTimeout(() => {
+      const notification = document.createElement('div');
+      notification.textContent = 'Quiz loaded! Choose a topic and click "Save to Library"';
+      notification.style.cssText = 'position: fixed; top: 20px; right: 20px; background: var(--action-blue); color: white; padding: 1rem 2rem; border-radius: 12px; font-weight: 700; z-index: 9999; box-shadow: 0 4px 12px rgba(0,0,0,0.2);';
+      document.body.appendChild(notification);
+      
+      setTimeout(() => notification.remove(), 4000);
+    }, 300);
+  } catch (error) {
+    console.error('Error loading quick save quiz:', error);
+    alert('Failed to load quiz. Redirecting to creator...');
+    localStorage.removeItem('quickLoadQuiz');
     window.location.href = '/creator.html';
   }
 }
