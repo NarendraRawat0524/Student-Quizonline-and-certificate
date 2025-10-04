@@ -542,6 +542,8 @@ function downloadCSV() {
 
 let topics = [];
 let quizzes = [];
+let currentView = 'topics'; // 'topics' or 'quizzes'
+let selectedTopic = null;
 
 async function loadTopics() {
   const container = document.getElementById('topics-list');
@@ -586,30 +588,62 @@ function displayTopics() {
     const topicCard = document.createElement('div');
     topicCard.className = 'topic-card';
     topicCard.setAttribute('data-testid', `topic-${topic.id}`);
+    topicCard.style.cursor = 'pointer';
     
     topicCard.innerHTML = `
       <div class="topic-header">
-        <span class="topic-name">${topic.name}</span>
-        <button onclick="deleteTopic('${topic.id}')" class="btn btn-secondary" data-testid="button-delete-topic-${topic.id}">🗑️ Delete</button>
-      </div>
-      <div class="topic-quizzes" id="quizzes-${topic.id}">
-        ${topicQuizzes.length === 0 ? 
-          '<p style="color: var(--text-secondary); font-size: 0.9rem;">No quizzes yet. Create one in the Quiz Creator!</p>' :
-          topicQuizzes.map(quiz => `
-            <div class="quiz-item" data-testid="quiz-${quiz.id}">
-              <span class="quiz-title">${quiz.title}</span>
-              <div class="quiz-actions">
-                <button onclick="loadSavedQuiz('${quiz.id}')" class="btn btn-primary" data-testid="button-load-quiz-${quiz.id}">Load Quiz</button>
-                <button onclick="deleteQuiz('${quiz.id}')" class="btn btn-secondary" style="padding: 0.5rem 0.75rem;" data-testid="button-delete-quiz-${quiz.id}">🗑️</button>
-              </div>
-            </div>
-          `).join('')
-        }
+        <div style="flex: 1;" onclick="viewTopicQuizzes('${topic.id}')">
+          <div class="topic-name">${topic.name}</div>
+          <div style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.25rem;">
+            ${topicQuizzes.length} ${topicQuizzes.length === 1 ? 'quiz' : 'quizzes'}
+          </div>
+        </div>
+        <button onclick="event.stopPropagation(); deleteTopic('${topic.id}')" class="btn btn-secondary" data-testid="button-delete-topic-${topic.id}">🗑️ Delete</button>
       </div>
     `;
     
     container.appendChild(topicCard);
   });
+}
+
+function viewTopicQuizzes(topicId) {
+  selectedTopic = topics.find(t => t.id === topicId);
+  if (!selectedTopic) return;
+  
+  currentView = 'quizzes';
+  const container = document.getElementById('topics-list');
+  const topicQuizzes = quizzes.filter(q => q.topicId === topicId);
+  
+  container.innerHTML = `
+    <div style="margin-bottom: 1.5rem;">
+      <button onclick="backToTopics()" class="btn btn-secondary" data-testid="button-back-topics" style="margin-bottom: 1rem;">
+        ← Back to Topics
+      </button>
+      <h3 style="color: var(--action-blue); margin: 0; font-size: 1.5rem;">${selectedTopic.name}</h3>
+      <p style="color: var(--text-secondary); margin-top: 0.5rem;">${topicQuizzes.length} ${topicQuizzes.length === 1 ? 'quiz' : 'quizzes'}</p>
+    </div>
+    
+    ${topicQuizzes.length === 0 ? 
+      '<p class="empty-state">No quizzes in this topic yet. Create one in the Quiz Creator!</p>' :
+      '<div class="quizzes-grid">' +
+      topicQuizzes.map(quiz => `
+        <div class="quiz-item" data-testid="quiz-${quiz.id}">
+          <span class="quiz-title">${quiz.title}</span>
+          <div class="quiz-actions">
+            <button onclick="loadSavedQuiz('${quiz.id}')" class="btn btn-primary" data-testid="button-load-quiz-${quiz.id}">Load</button>
+            <button onclick="deleteQuiz('${quiz.id}')" class="btn btn-secondary" style="padding: 0.5rem 0.75rem;" data-testid="button-delete-quiz-${quiz.id}">🗑️</button>
+          </div>
+        </div>
+      `).join('') +
+      '</div>'
+    }
+  `;
+}
+
+function backToTopics() {
+  currentView = 'topics';
+  selectedTopic = null;
+  displayTopics();
 }
 
 async function createTopic() {
@@ -666,6 +700,8 @@ async function deleteTopic(topicId) {
     });
     
     if (response.ok) {
+      currentView = 'topics';
+      selectedTopic = null;
       await loadTopics();
       showNotification('Topic deleted successfully!', 'success');
     } else {
@@ -698,6 +734,10 @@ async function deleteQuiz(quizId) {
     
     if (response.ok) {
       await loadTopics();
+      // Stay in the quizzes view if we were there
+      if (currentView === 'quizzes' && selectedTopic) {
+        viewTopicQuizzes(selectedTopic.id);
+      }
       showNotification('Quiz deleted successfully!', 'success');
     } else {
       showNotification('Failed to delete quiz', 'error');

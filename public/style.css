@@ -142,6 +142,13 @@ body {
   margin-top: 0.75rem;
 }
 
+.quizzes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
 .quiz-item {
   background: white;
   padding: 0.75rem;
@@ -149,17 +156,21 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  transition: transform 0.2s;
+  transition: all 0.2s;
+  border: 2px solid hsl(220, 85%, 90%);
 }
 
 .quiz-item:hover {
-  transform: translateX(5px);
+  transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  border-color: var(--action-blue);
 }
 
 .quiz-title {
   font-weight: 700;
   color: var(--text-primary);
+  flex: 1;
+  margin-right: 0.5rem;
 }
 
 .quiz-actions {
