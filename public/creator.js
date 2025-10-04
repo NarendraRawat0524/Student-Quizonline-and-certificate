@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.title = 'Edit Quiz';
     const pageTitle = document.querySelector('h1');
     if (pageTitle) {
-      pageTitle.textContent = '✏️ Edit Quiz';
+      pageTitle.textContent = 'Edit Quiz';
     }
   }
 });
@@ -76,7 +76,7 @@ async function loadQuizForEditing(quizId) {
     // Update save button text
     const saveButton = document.querySelector('[data-testid="button-save-library"]');
     if (saveButton) {
-      saveButton.textContent = '💾 Update Quiz';
+      saveButton.textContent = 'Update Quiz';
     }
   } catch (error) {
     console.error('Error loading quiz for editing:', error);
@@ -98,7 +98,7 @@ function addQuestion() {
     <div class="question-header">
       <div class="question-number">Question ${questionCount}</div>
       <button onclick="removeQuestion(${questionCount})" class="remove-question-btn" data-testid="button-remove-${questionCount}">
-        🗑️ Remove
+        Remove
       </button>
     </div>
     
@@ -387,11 +387,11 @@ async function saveToLibrary() {
     
     if (response.ok) {
       if (editMode) {
-        alert('✅ Quiz updated successfully!');
+        alert('Quiz updated successfully!');
         // Redirect back to host page
         window.location.href = '/host.html';
       } else {
-        alert('✅ Quiz saved to library!');
+        alert('Quiz saved to library!');
         // Optionally clear the form
         document.getElementById('quiz-title').value = '';
         document.getElementById('topic-select').value = '';
@@ -489,9 +489,9 @@ function importFromJSON() {
     // Show result message
     const importedCount = questionCount;
     if (hasWarnings) {
-      alert(`⚠️ Import completed with warnings:\n\n${warnings.join('\n')}\n\nImported ${importedCount} valid questions. Please fix the issues or remove invalid questions before saving.`);
+      alert(`Import completed with warnings:\n\n${warnings.join('\n')}\n\nImported ${importedCount} valid questions. Please fix the issues or remove invalid questions before saving.`);
     } else {
-      alert(`✅ Imported ${importedCount} questions! Now select a topic and save to library.`);
+      alert(`Imported ${importedCount} questions! Now select a topic and save to library.`);
     }
   } catch (error) {
     console.error('JSON parse error:', error);

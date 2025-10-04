@@ -10,10 +10,10 @@
 <body>
   <div id="setup-screen" class="screen">
     <div class="container">
-      <h1 class="title">🎮 Quiz Host</h1>
+      <h1 class="title">Quiz Host</h1>
       
       <div class="card" style="background: linear-gradient(135deg, hsl(220, 85%, 95%), hsl(270, 70%, 95%)); border: 2px solid var(--action-blue);">
-        <h2 style="color: var(--action-blue); margin-bottom: 1rem;">📖 Quick Guide</h2>
+        <h2 style="color: var(--action-blue); margin-bottom: 1rem;">Quick Guide</h2>
         <ol style="color: var(--text-primary); line-height: 1.8; margin-left: 1.25rem;">
           <li><strong>Create or Load a Quiz:</strong> Use the Quiz Library below to load saved quizzes, or paste JSON in "Quick Load" section</li>
           <li><strong>Set Timer:</strong> Choose question duration (5-60 seconds) before loading the quiz</li>
@@ -32,11 +32,11 @@
           <button onclick="setTimer()" class="btn btn-secondary" data-testid="button-set-timer">Set Timer</button>
         </div>
         
-        <h2>📚 Your Quiz Library</h2>
+        <h2>Your Quiz Library</h2>
         
         <div style="text-align: center; margin-bottom: 1.5rem;">
           <a href="/creator.html" class="btn btn-primary" style="display: inline-block; padding: 1rem 2rem; font-size: 1.1rem; text-decoration: none; background: linear-gradient(135deg, var(--playful-purple), var(--action-blue)); border: none; border-radius: 12px; color: white; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" data-testid="link-creator">
-            ✨ Create New Quiz →
+            Create New Quiz →
           </a>
         </div>
         
@@ -122,10 +122,10 @@
 
   <div id="finish-screen" class="screen hidden">
     <div class="container">
-      <h1 class="title">🏆 Quiz Complete!</h1>
+      <h1 class="title">Quiz Complete!</h1>
       
       <div class="card" style="margin-bottom: 1.5rem;">
-        <h2>📊 Quiz Statistics</h2>
+        <h2>Quiz Statistics</h2>
         <div id="quiz-stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
           <div style="padding: 1rem; background: linear-gradient(135deg, var(--action-blue), var(--playful-purple)); color: white; border-radius: 12px; text-align: center;">
             <div style="font-size: 0.9rem; opacity: 0.9;">Average Score</div>
@@ -165,7 +165,7 @@
         </table>
         <div class="button-group" style="margin-top: 1.5rem;">
           <button onclick="downloadCSV()" class="btn btn-secondary btn-large" data-testid="button-download-csv">
-            📥 Download Results (CSV)
+            Download Results (CSV)
           </button>
           <button onclick="location.reload()" class="btn btn-primary btn-large" data-testid="button-new-quiz">Start New Quiz</button>
         </div>

@@ -187,7 +187,7 @@ function showStreakNotice() {
 
 function updateStreakBadge() {
   const badge = document.getElementById('streak-badge');
-  badge.textContent = currentStreak > 0 ? `🔥 ${currentStreak} Streak` : '🔥 0 Streak';
+  badge.textContent = currentStreak > 0 ? `${currentStreak} Streak` : '0 Streak';
 }
 
 function startTimer() {
@@ -233,11 +233,11 @@ function showResultScreen(data) {
   const correctAnswerDiv = document.getElementById('player-correct-answer');
   
   if (myAnswer && myAnswer.isCorrect) {
-    resultTitle.textContent = '✅ Correct!';
+    resultTitle.textContent = 'Correct!';
     resultMessage.textContent = `+${myAnswer.points} points`;
     resultMessage.className = 'result-message correct';
   } else {
-    resultTitle.textContent = '❌ Incorrect';
+    resultTitle.textContent = 'Incorrect';
     resultMessage.textContent = 'Better luck next time!';
     resultMessage.className = 'result-message incorrect';
   }

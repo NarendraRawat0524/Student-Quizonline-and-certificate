@@ -10,17 +10,17 @@
 <body>
   <div id="join-screen" class="screen">
     <div class="container">
-      <h1 class="title">🎮 Join Quiz!</h1>
+      <h1 class="title">Join Quiz!</h1>
       
       <div class="card" style="background: linear-gradient(135deg, hsl(145, 75%, 95%), hsl(220, 85%, 95%)); border: 2px solid var(--success-green); margin-bottom: 1.5rem;">
-        <h2 style="color: var(--success-green); margin-bottom: 0.75rem;">📖 How to Play</h2>
+        <h2 style="color: var(--success-green); margin-bottom: 0.75rem;">How to Play</h2>
         <ul style="color: var(--text-primary); line-height: 1.7; margin-left: 1.25rem;">
           <li><strong>Get Game Code:</strong> Your teacher will give you a 4-digit code</li>
           <li><strong>Enter Code & Name:</strong> Type the code and your name below</li>
           <li><strong>Wait for Start:</strong> You'll see a waiting screen until the quiz begins</li>
           <li><strong>Answer Questions:</strong> Click on your answer before time runs out!</li>
           <li><strong>Build Streaks:</strong> Answer 2+ questions correctly for +50 bonus points</li>
-          <li><strong>Have Fun:</strong> Watch for confetti on correct answers! 🎉</li>
+          <li><strong>Have Fun:</strong> Watch for confetti on correct answers!</li>
         </ul>
       </div>
       
@@ -35,21 +35,21 @@
 
   <div id="waiting-screen" class="screen hidden">
     <div class="container">
-      <h1 class="title">⏳ Waiting for quiz to start...</h1>
+      <h1 class="title">Waiting for quiz to start...</h1>
       <div class="card">
         <p class="welcome-text">Welcome, <strong id="player-name-display" data-testid="text-player-name"></strong>!</p>
-        <div class="pulse-animation">🎯</div>
+        <div class="pulse-animation">...</div>
       </div>
     </div>
   </div>
 
   <div id="question-screen" class="screen hidden">
     <div class="player-layout">
-      <div class="streak-badge" id="streak-badge" data-testid="badge-streak">🔥 0 Streak</div>
+      <div class="streak-badge" id="streak-badge" data-testid="badge-streak">0 Streak</div>
       <div class="timer-display" id="player-timer" data-testid="text-player-timer">15</div>
       
-      <div class="notice hidden" id="time-up-notice" data-testid="notice-time-up">⏳ Time up! Answers locked.</div>
-      <div class="notice notice-streak hidden" id="streak-notice" data-testid="notice-streak">🎉 +50 Streak Bonus!</div>
+      <div class="notice hidden" id="time-up-notice" data-testid="notice-time-up">Time up! Answers locked.</div>
+      <div class="notice notice-streak hidden" id="streak-notice" data-testid="notice-streak">+50 Streak Bonus!</div>
       
       <div class="card question-card">
         <div class="question-number" id="player-question-number">Question 1</div>
@@ -78,11 +78,11 @@
 
   <div id="final-screen" class="screen hidden">
     <div class="container">
-      <h1 class="title">🏆 Quiz Complete!</h1>
+      <h1 class="title">Quiz Complete!</h1>
       <div class="card">
         <h2>Your Final Score</h2>
         <div class="final-score" id="final-score" data-testid="text-final-score">0</div>
-        <div class="final-streak">Final Streak: 🔥 <span id="final-streak">0</span></div>
+        <div class="final-streak">Final Streak: <span id="final-streak">0</span></div>
       </div>
     </div>
   </div>

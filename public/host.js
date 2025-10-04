@@ -49,7 +49,7 @@ function setLoading(buttonId, isLoading) {
   if (isLoading) {
     button.disabled = true;
     button.dataset.originalText = button.textContent;
-    button.textContent = '⏳ Loading...';
+    button.textContent = 'Loading...';
   } else {
     button.disabled = false;
     button.textContent = button.dataset.originalText || button.textContent;
@@ -138,7 +138,7 @@ socket.on('quiz-finished', (data) => {
       <td>${index + 1}</td>
       <td>${player.name}</td>
       <td><strong>${player.score}</strong></td>
-      <td class="streak-cell">🔥 ${player.maxStreak || 0}</td>
+      <td class="streak-cell">${player.maxStreak || 0}</td>
       <td>
         <button onclick="generateCertificate('${playerId}')" class="btn btn-primary" style="padding: 0.5rem 1rem; background: var(--playful-purple);" data-testid="button-certificate-${playerId}">
           Download Certificate
@@ -357,7 +357,7 @@ function updatePlayersList(players) {
   list.innerHTML = '';
   Object.values(players).forEach(player => {
     const div = document.createElement('div');
-    div.textContent = `👤 ${player.name}`;
+    div.textContent = player.name;
     list.appendChild(div);
   });
 }
@@ -373,15 +373,15 @@ function updateLeaderboard(players) {
     
     let statusHtml = '-';
     if (player.lastAnswer === 'correct') {
-      statusHtml = '<span class="answer-status correct">✓ Correct</span>';
+      statusHtml = '<span class="answer-status correct">Correct</span>';
     } else if (player.lastAnswer === 'incorrect') {
-      statusHtml = '<span class="answer-status incorrect">✗ Wrong</span>';
+      statusHtml = '<span class="answer-status incorrect">Wrong</span>';
     }
     
     tr.innerHTML = `
       <td>${player.name}</td>
       <td><strong>${player.score}</strong></td>
-      <td class="streak-cell">${player.streak > 0 ? '🔥 ' + player.streak : '-'}</td>
+      <td class="streak-cell">${player.streak > 0 ? player.streak : '-'}</td>
       <td>${statusHtml}</td>
     `;
     tbody.appendChild(tr);
@@ -440,7 +440,7 @@ function displayBadges(players, quiz) {
   const perfectPlayers = playerArray.filter(p => p.correctAnswers === totalQuestions);
   if (perfectPlayers.length > 0) {
     badges.push({
-      icon: '💯',
+      icon: '',
       title: 'Perfect Score',
       description: 'Got all questions correct!',
       winners: perfectPlayers.map(p => p.name),
@@ -453,7 +453,7 @@ function displayBadges(players, quiz) {
   if (maxStreakValue > 0) {
     const streakMasters = playerArray.filter(p => p.maxStreak === maxStreakValue);
     badges.push({
-      icon: '🔥',
+      icon: '',
       title: 'Streak Master',
       description: `${maxStreakValue} question streak!`,
       winners: streakMasters.map(p => p.name),
@@ -465,7 +465,7 @@ function displayBadges(players, quiz) {
   const maxScore = Math.max(...playerArray.map(p => p.score));
   const topScorers = playerArray.filter(p => p.score === maxScore);
   badges.push({
-    icon: '👑',
+    icon: '',
     title: 'Top Scorer',
     description: `${maxScore} points!`,
     winners: topScorers.map(p => p.name),
@@ -493,7 +493,7 @@ function displayBadges(players, quiz) {
         : badge.winners.join(', ');
       
       badgeCard.innerHTML = `
-        <div style="font-size: 3rem; margin-bottom: 0.5rem;">${badge.icon}</div>
+        ${badge.icon ? `<div style="font-size: 3rem; margin-bottom: 0.5rem;">${badge.icon}</div>` : ''}
         <div style="font-size: 1.25rem; font-weight: 900; margin-bottom: 0.25rem;">${badge.title}</div>
         <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.75rem;">${badge.description}</div>
         <div style="font-size: 0.85rem; font-weight: 600;">${winnersText}</div>
@@ -669,7 +669,7 @@ async function loadTopics() {
   const container = document.getElementById('topics-list');
   
   // Show loading state
-  container.innerHTML = '<p class="empty-state">⏳ Loading quiz library...</p>';
+  container.innerHTML = '<p class="empty-state">Loading quiz library...</p>';
   
   try {
     const [topicsRes, quizzesRes] = await Promise.all([
@@ -718,7 +718,7 @@ function displayTopics() {
             ${topicQuizzes.length} ${topicQuizzes.length === 1 ? 'quiz' : 'quizzes'}
           </div>
         </div>
-        <button onclick="event.stopPropagation(); deleteTopic('${topic.id}')" class="btn btn-secondary" data-testid="button-delete-topic-${topic.id}">🗑️ Delete</button>
+        <button onclick="event.stopPropagation(); deleteTopic('${topic.id}')" class="btn btn-secondary" data-testid="button-delete-topic-${topic.id}">Delete</button>
       </div>
     `;
     
@@ -751,8 +751,8 @@ function viewTopicQuizzes(topicId) {
           <span class="quiz-title">${quiz.title}</span>
           <div class="quiz-actions">
             <button onclick="loadSavedQuiz('${quiz.id}')" class="btn btn-primary" data-testid="button-load-quiz-${quiz.id}">Load</button>
-            <button onclick="editQuiz('${quiz.id}')" class="btn btn-secondary" style="padding: 0.5rem 0.75rem;" data-testid="button-edit-quiz-${quiz.id}">✏️ Edit</button>
-            <button onclick="deleteQuiz('${quiz.id}')" class="btn btn-secondary" style="padding: 0.5rem 0.75rem;" data-testid="button-delete-quiz-${quiz.id}">🗑️</button>
+            <button onclick="editQuiz('${quiz.id}')" class="btn btn-secondary" style="padding: 0.5rem 0.75rem;" data-testid="button-edit-quiz-${quiz.id}">Edit</button>
+            <button onclick="deleteQuiz('${quiz.id}')" class="btn btn-secondary" style="padding: 0.5rem 0.75rem;" data-testid="button-delete-quiz-${quiz.id}">Delete</button>
           </div>
         </div>
       `).join('') +
@@ -779,7 +779,7 @@ async function createTopic() {
   const button = document.querySelector('[data-testid="button-create-topic"]');
   const originalText = button.textContent;
   button.disabled = true;
-  button.textContent = '⏳ Creating...';
+  button.textContent = 'Creating...';
   
   try {
     const response = await fetch('/api/topics', {
@@ -813,7 +813,7 @@ async function deleteTopic(topicId) {
   const button = document.querySelector(`[data-testid="button-delete-topic-${topicId}"]`);
   const originalText = button.textContent;
   button.disabled = true;
-  button.textContent = '⏳ Deleting...';
+  button.textContent = 'Deleting...';
   
   try {
     const response = await fetch(`/api/topics/${topicId}`, {
@@ -851,7 +851,7 @@ async function deleteQuiz(quizId) {
   const button = document.querySelector(`[data-testid="button-delete-quiz-${quizId}"]`);
   const originalText = button.textContent;
   button.disabled = true;
-  button.textContent = '⏳';
+  button.textContent = 'Loading...';
   
   try {
     const response = await fetch(`/api/quizzes/${quizId}`, {
@@ -884,7 +884,7 @@ async function loadSavedQuiz(quizId) {
   const button = document.querySelector(`[data-testid="button-load-quiz-${quizId}"]`);
   const originalText = button.textContent;
   button.disabled = true;
-  button.textContent = '⏳ Loading...';
+  button.textContent = 'Loading...';
   
   try {
     const response = await fetch(`/api/quizzes/${quizId}`);
@@ -940,7 +940,7 @@ function showQuizPreview(quizData) {
     q.answers.forEach((answer, i) => {
       const answerDiv = document.createElement('div');
       answerDiv.className = `preview-answer ${i === q.correctAnswer ? 'correct' : ''}`;
-      answerDiv.textContent = `${answer} ${i === q.correctAnswer ? '✓' : ''}`;
+      answerDiv.textContent = `${answer} ${i === q.correctAnswer ? '(Correct)' : ''}`;
       answersDiv.appendChild(answerDiv);
     });
     
@@ -988,7 +988,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Show a notification
     setTimeout(() => {
       const notification = document.createElement('div');
-      notification.textContent = '✅ Quiz loaded from creator! Click "Load Quiz" to start.';
+      notification.textContent = 'Quiz loaded from creator! Click "Load Quiz" to start.';
       notification.style.cssText = 'position: fixed; top: 20px; right: 20px; background: var(--success-green); color: white; padding: 1rem 2rem; border-radius: 12px; font-weight: 700; z-index: 9999; box-shadow: 0 4px 12px rgba(0,0,0,0.2);';
       document.body.appendChild(notification);
       
